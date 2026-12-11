@@ -387,6 +387,7 @@ def run_rag(question):
         # 8. Return & Ambil Metadata Dokumen
         logger.info("[RAG 7/8] Menyiapkan hasil dan mengambil metadata dokumen")
 
+
         matches = []
         unique_doc_ids = set() 
         referenced_docs = []
@@ -403,26 +404,13 @@ def run_rag(question):
                 "text": payload.get("text"),
             })
 
-        # 2. Logika Penentuan Referensi Dominan
+        # 2. LOGIKA UTAMA: Kunci STRICTLY hanya 1 dokumen teratas (peringkat #1)
         if results:
             top_doc_id = results[0].payload.get("document_id")
-            top_score = results[0].score
-
-            # Wajib masukkan dokumen dari chunk peringkat #1
             if top_doc_id:
                 unique_doc_ids.add(top_doc_id)
 
-            # Dokumen lain HANYA masuk jika skornya hampir identik dengan peringkat #1 (margin <= 0.01)
-            for point in results[1:3]:
-                payload = point.payload or {}
-                doc_id = payload.get("document_id")
-                score = point.score
-
-                if doc_id and doc_id != top_doc_id:
-                    if (top_score - score) <= 0.01:  # Memperketat filter dari 0.03 menjadi 0.01
-                        unique_doc_ids.add(doc_id)
-
-        # 3. Ambil metadata dari knowledge_documents
+        # 3. Ambil metadata dokumen dari knowledge_documents
         for doc_id in unique_doc_ids:
             doc_meta = get_document_metadata(doc_id)
             if doc_meta:

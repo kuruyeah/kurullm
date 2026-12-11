@@ -905,7 +905,7 @@ def is_example_table_fragment(text):
     return False
 
 
-def parse_document(data):
+def parse_document(data, document_title=DOCUMENT_TITLE):
 
     pages = data.get(
         "pages",
@@ -915,7 +915,7 @@ def parse_document(data):
     sections = []
 
     # FIX: Set default section ke DOCUMENT_TITLE agar teks tidak dilewati
-    current_section = DOCUMENT_TITLE
+    current_section = document_title
     current_subsection = None
     current_items = []
 
@@ -1287,30 +1287,106 @@ def create_token_chunks(
 # FINAL CHUNKS
 # ============================================================
 
-def build_final_chunks(sections):
+
+def build_final_chunks(
+    sections,
+    document_id=DOCUMENT_ID,
+    version_id=VERSION_ID,
+    document_title=DOCUMENT_TITLE,
+    category_id=CATEGORY_ID,
+    category_name=CATEGORY_NAME,
+    file_id=None
+):
     final_chunks = []
     number = 0
 
     for section in sections:
         chunks = create_token_chunks(section)
-        
+
         for chunk in chunks:
             number += 1
+
             final_chunks.append({
-                "chunk_id": f"{DOCUMENT_ID}_{VERSION_ID}_{number:03d}",
-                "document_id": DOCUMENT_ID,
-                "version_id": VERSION_ID,
+                "chunk_id": f"{document_id}_{version_id}_{number:03d}",
+                "document_id": document_id,
+                "version_id": version_id,
+                "file_id": file_id,
+                "document_title": document_title,
+                "category_id": category_id,
+                "category_name": category_name,
                 "section": chunk["section"],
                 "subsections": chunk["subsections"],
                 "page_start": chunk["page_start"],
                 "page_end": chunk["page_end"],
                 "chunk_number": number,
                 "token_count": chunk["token_count"],
-                "is_active": True, # Default selalu True saat PDF baru diproses
+                "is_active": True,
                 "text": chunk["text"]
             })
 
     return final_chunks
+
+
+# ============================================================
+# API PROCESSING FUNCTION
+# ============================================================
+
+def process_structured_json(
+    input_json,
+    document_id,
+    version_id,
+    document_title,
+    category_id,
+    category_name,
+    file_id=None,
+    output_json=None
+):
+    input_path = Path(input_json)
+
+    if not input_path.exists():
+        raise FileNotFoundError(
+            f"File JSON tidak ditemukan: {input_path}"
+        )
+
+    with open(input_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    sections = parse_document(
+        data,
+        document_title=document_title
+    )
+
+    chunks = build_final_chunks(
+        sections,
+        document_id=document_id,
+        version_id=version_id,
+        document_title=document_title,
+        category_id=category_id,
+        category_name=category_name,
+        file_id=file_id
+    )
+
+    if not chunks:
+        raise ValueError(
+            "Tidak ada knowledge chunks yang berhasil dibuat."
+        )
+
+    if output_json:
+        output_path = Path(output_json)
+        output_path.parent.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        with open(output_path, "w", encoding="utf-8") as f:
+            json.dump(
+                chunks,
+                f,
+                ensure_ascii=False,
+                indent=2
+            )
+
+    return chunks
 
 
 # ============================================================

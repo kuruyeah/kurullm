@@ -24,7 +24,7 @@ QDRANT_URL = os.getenv(
 
 QDRANT_COLLECTION = os.getenv(
     "QDRANT_COLLECTION",
-    "academic_chunks"
+    "knowledge_chunks"
 )
 
 EMBEDDING_MODEL = "intfloat/multilingual-e5-large"

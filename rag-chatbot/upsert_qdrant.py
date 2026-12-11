@@ -11,7 +11,7 @@ from qdrant_client.models import PointStruct
 # CONFIG
 # =========================================================
 
-INPUT_FILE = r"test_mineru\parsed_chunks_v4_2.json"
+INPUT_FILE = r"test_mineru\knowledge_chunks_v1.json"
 
 MODEL_NAME = "intfloat/multilingual-e5-large"
 
@@ -165,12 +165,17 @@ for index, chunk in enumerate(chunks):
         "category_name": chunk.get("category_name"),
         "document_title": chunk.get("document_title"),
         "section": chunk.get("section"),
+        "version_id": chunk.get("version_id"),
+"document_title": chunk.get("document_title"),
+"is_active": chunk.get("is_active", True),
         "subsections": chunk.get("subsections", []),
         "page_start": chunk.get("page_start"),
         "page_end": chunk.get("page_end"),
         "chunk_number": chunk.get("chunk_number"),
         "token_count": chunk.get("token_count"),
         "text": chunk.get("text")
+        "file_name": chunk.get("file_name"),
+"download_url": chunk.get("download_url"),
     }
 
     points.append(

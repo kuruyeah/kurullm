@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Kurubot — Asisten Informasi Akademik RAG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic extensions harmonized with Carbon */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #7a5900;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+      --focus: #0f62fe;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --state-bar-error: 3px solid var(--error);
+      --state-bar-positive: 3px solid var(--positive);
+      --state-bar-info: 3px solid var(--primary);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+      --headline-size: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 1440px;
+      margin: 0 auto;
+      background: var(--background);
+    }
+
+    /* Header (static per base reset) */
+    header.topbar {
+      position: static !important;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      border-bottom: var(--rule);
+      background: var(--background);
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .brand-headline {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.2;
+      letter-spacing: 0;
+      color: var(--on-surface);
+    }
+
+    .brand-headline strong {
+      font-weight: 600;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .endpoint-status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--outline);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .status-dot.is-ok {
+      background: var(--positive);
+    }
+
+    .status-dot.is-error {
+      background: var(--error);
+    }
+
+    .status-dot.is-busy {
+      background: var(--primary);
+    }
+
+    /* Main 3-Column Workbench Grid */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr) 368px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .workbench-grid > * {
+      min-width: 0;
+    }
+
+    /* Left Rail: History & Slash Commands */
+    .history-rail {
+      background: var(--surface-container);
+      border-right: var(--rule);
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-md);
+      gap: var(--space-md);
+    }
+
+    .rail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Carbon Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 400;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary), var(--on-surface) 25%);
+    }
+
+    .btn-primary:disabled {
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn-danger-inline {
+      background: transparent;
+      color: var(--error);
+      border: 1px solid var(--error);
+    }
+
+    .btn-danger-inline:hover:not(:disabled) {
+      background: var(--error-container);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1;
+      overflow-y: auto;
+      max-height: 44vh;
+    }
+
+    .history-item {
+      width: 100%;
+      background: var(--background);
+      border: 0;
+      border-left: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .history-item:hover {
+      background: var(--surface-container-high);
+    }
+
+    .history-item.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-left: var(--indicator);
+    }
+
+    .history-item-title {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-item-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .rail-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .slash-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .slash-btn {
+      background: var(--background);
+      border: var(--rule);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 36px;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .slash-btn:hover {
+      background: var(--surface-container-high);
+    }
+
+    /* Center Chat Pane */
+    .chat-workspace {
+      display: flex;
+      flex-direction: column;
+      background: var(--background);
+      min-width: 0;
+    }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-lg);
+      border-bottom: var(--rule);
+      background: var(--background);
+    }
+
+    .mode-tabs {
+      display: flex;
+      align-items: stretch;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+    }
+
+    .mode-tab {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .mode-tab:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .mode-tab.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    .mode-caption {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Messages Stream */
+    .chat-stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      min-height: 360px;
+      max-height: 62vh;
+    }
+
+    /* Empty / Onboarding Panel */
+    .empty-state {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      max-width: 65ch;
+    }
+
+    .empty-state h2 {
+      margin: 0;
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.25;
+    }
+
+    .empty-state h2 strong {
+      font-weight: 600;
+    }
+
+    .empty-state p {
+      margin: 0;
+      color: var(--on-surface-variant);
+    }
+
+    .starter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .starter-card {
+      background: var(--background);
+      border: var(--rule);
+      border-left: var(--indicator);
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .starter-card:hover {
+      background: var(--surface-container-high);
+    }
+
+    .starter-card-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .starter-card-q {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    /* Message Bubbles */
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      max-width: 65ch;
+      animation: msgFadeIn var(--dur-short) var(--ease-out);
+    }
+
+    @keyframes msgFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .msg-row.msg-user {
+      align-self: flex-end;
+      width: min(100%, 52ch);
+    }
+
+    .msg-row.msg-assistant {
+      align-self: flex-start;
+      width: 100%;
+    }
+
+    .msg-card-user {
+      background: var(--surface-container);
+      border-left: var(--indicator);
+      padding: var(--space-md);
+    }
+
+    .msg-card-assistant {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .msg-card-assistant.is-inspected {
+      border-color: var(--primary);
+    }
+
+    .msg-card-error {
+      background: var(--surface-container);
+      border-left: var(--state-bar-error);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .msg-meta-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+
+    .telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .tag-pill-mono {
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tag-positive {
+      background: var(--positive-container);
+      color: var(--on-surface);
+    }
+
+    .tag-warning {
+      background: var(--warning-container);
+      color: var(--on-surface);
+    }
+
+    .tag-error {
+      background: var(--error-container);
+      color: var(--on-surface);
+    }
+
+    .rewritten-box {
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .answer-body {
+      color: var(--on-surface);
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    .answer-body p {
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .answer-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .answer-body ul, .answer-body ol {
+      margin: var(--space-xs) 0 var(--space-sm) var(--space-lg);
+      padding: 0;
+    }
+
+    .answer-body code {
+      font-family: var(--font-label);
+      font-size: 0.875em;
+      background: var(--surface-container);
+      padding: 0.1em 0.35em;
+    }
+
+    /* Referenced Docs inside message */
+    .ref-docs-block {
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .ref-doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .ref-doc-item {
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .ref-doc-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    .ref-doc-file {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Next Moves (Suggest Next Move) */
+    .next-moves-block {
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .next-moves-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .next-move-btn {
+      background: var(--background);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      cursor: pointer;
+      font-size: 0.875rem;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .next-move-btn:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .msg-actions-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .rating-group {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .rate-btn {
+      min-height: 36px;
+      min-width: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      cursor: pointer;
+      font-size: 0.8125rem;
+    }
+
+    .rate-btn:hover {
+      background: var(--surface-container-high);
+    }
+
+    .rate-btn.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    /* Loading state inside stream */
+    .loading-row {
+      background: var(--surface-container);
+      border-left: var(--state-bar-info);
+      padding: var(--space-md);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      max-width: 50ch;
+    }
+
+    /* Composer Area */
+    .composer-area {
+      border-top: var(--rule);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--background);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .slash-popover {
+      position: absolute;
+      left: var(--space-lg);
+      right: var(--space-lg);
+      bottom: 100%;
+      background: var(--background);
+      border: var(--rule);
+      box-shadow: var(--shadow-2);
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+    }
+
+    .slash-popover.is-open {
+      display: flex;
+    }
+
+    .slash-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--rule);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .slash-option:last-child {
+      border-bottom: 0;
+    }
+
+    .slash-option:hover {
+      background: var(--surface-container);
+    }
+
+    .slash-cmd-name {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .slash-cmd-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .input-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .composer-row {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+
+    .composer-textarea {
+      flex: 1;
+      min-height: 44px;
+      max-height: 140px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      color: var(--on-surface);
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .composer-textarea:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    .composer-hint {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Right Rail: Qdrant Retrieval Inspector */
+    .inspector-rail {
+      background: var(--surface-container);
+      border-left: var(--rule);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      overflow-y: auto;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .kpi-tile {
+      background: var(--background);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .kpi-tile.is-lead {
+      border-bottom: var(--indicator);
+    }
+
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.5rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+      word-break: break-word;
+    }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    .inspector-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+    }
+
+    .chunk-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .chunk-card {
+      background: var(--background);
+      padding: var(--space-md);
+      border-left: 2px solid var(--data-context);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .chunk-card.is-top {
+      border-left: var(--indicator);
+    }
+
+    .chunk-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .chunk-score {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .chunk-id {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      word-break: break-all;
+    }
+
+    .chunk-section-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .chunk-text {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .chunk-toggle {
+      background: transparent;
+      border: 0;
+      padding: var(--space-xs) 0;
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      cursor: pointer;
+      align-self: flex-start;
+      min-height: 32px;
+    }
+
+    /* Mobile Drawer Controls (Hidden on desktop) */
+    .mobile-toggles {
+      display: none;
+      gap: var(--space-xs);
+    }
+
+    .inline-confirm-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .workbench-grid {
+        grid-template-columns: 240px minmax(0, 1fr);
+      }
+      .inspector-rail {
+        grid-column: 1 / -1;
+        border-left: 0;
+        border-top: var(--rule);
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .mobile-toggles {
+        display: flex;
+      }
+      .workbench-grid {
+        grid-template-columns: 1fr;
+      }
+      .history-rail {
+        display: none;
+        border-right: 0;
+        border-bottom: var(--rule);
+      }
+      .history-rail.is-mobile-open {
+        display: flex;
+      }
+      .inspector-rail {
+        display: none;
+      }
+      .inspector-rail.is-mobile-open {
+        display: flex;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      header.topbar {
+        padding: var(--space-md);
+      }
+      .chat-stream {
+        padding: var(--space-md);
+        max-height: none;
+      }
+      .composer-area {
+        padding: var(--space-md);
+      }
+      .mode-bar {
+        padding: var(--space-sm) var(--space-md);
+      }
+      .composer-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand-group">
+        <h1 class="brand-headline">Kurubot <strong>Asisten Informasi Akademik</strong></h1>
+        <div class="brand-meta">
+          <span>RAG Pipeline: Qdrant</span>
+          <span>·</span>
+          <span>MinerU Parser</span>
+          <span>·</span>
+          <span>Groq LLM</span>
+          <span>·</span>
+          <span>Supabase</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="endpoint-status" id="backend-status-box" aria-live="polite">
+          <span class="status-dot" id="backend-status-dot" aria-hidden="true"></span>
+          <span id="backend-status-text">POST /api/chat · Siap</span>
+        </div>
+
+        <button type="button" class="btn btn-compact btn-ghost" onclick="exportActiveConversation()">
+          Ekspor Transkrip
+        </button>
+
+        <div class="mobile-toggles">
+          <button type="button" class="btn btn-compact btn-ghost" id="btn-toggle-history" onclick="toggleMobilePanel('history')">
+            Riwayat
+          </button>
+          <button type="button" class="btn btn-compact btn-ghost" id="btn-toggle-inspector" onclick="toggleMobilePanel('inspector')">
+            Debug Qdrant
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN WORKBENCH -->
+    <main class="workbench-grid">
+      <!-- LEFT RAIL: CONVERSATION HISTORY & SLASH COMMANDS -->
+      <aside class="history-rail" id="history-rail" aria-label="Riwayat percakapan dan perintah">
+        <div class="rail-header">
+          <h2 class="mono-label">Riwayat Percakapan</h2>
+          <span class="mono-label" id="history-count-label">1 Sesi</span>
+        </div>
+
+        <button type="button" class="btn btn-compact btn-primary" onclick="handleSlashNew()">
+          <span>Percakapan Baru</span>
+          <span class="mono-label" style="color: inherit;">/new</span>
+        </button>
+
+        <div class="history-list" id="history-list" role="list"></div>
+
+        <div class="inline-confirm-row">
+          <button type="button" class="btn btn-compact btn-ghost" id="btn-clear-history" onclick="confirmClearHistory(this)" style="width: 100%;">
+            Bersihkan Riwayat
+          </button>
+        </div>
+
+        <div class="rail-footer">
+          <h3 class="mono-label">Perintah Slash Cepat</h3>
+          <div class="slash-grid">
+            <button type="button" class="slash-btn" onclick="runQuickCommand('/start')">/start</button>
+            <button type="button" class="slash-btn" onclick="runQuickCommand('/help')">/help</button>
+            <button type="button" class="slash-btn" onclick="runQuickCommand('/new')">/new</button>
+            <button type="button" class="slash-btn" onclick="runQuickCommand('/history')">/history</button>
+            <button type="button" class="slash-btn" onclick="prefillSlash('/open 1')">/open &lt;n&gt;</button>
+            <button type="button" class="slash-btn" onclick="prefillSlash('/debug ')">/debug</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER PANE: CHAT INTERFACE -->
+      <section class="chat-workspace" aria-label="Area percakapan Kurubot">
+        <div class="mode-bar">
+          <div class="mode-tabs" role="tablist" aria-label="Pilih mode retrieval Qdrant">
+            <button type="button" class="mode-tab is-active" id="mode-btn-AUTO" role="tab" aria-selected="true" onclick="setRetrievalMode('AUTO')">
+              AUTO
+            </button>
+            <button type="button" class="mode-tab" id="mode-btn-DENSE" role="tab" aria-selected="false" onclick="setRetrievalMode('DENSE')">
+              DENSE
+            </button>
+            <button type="button" class="mode-tab" id="mode-btn-HYBRID" role="tab" aria-selected="false" onclick="setRetrievalMode('HYBRID')">
+              HYBRID
+            </button>
+          </div>
+          <p class="mode-caption" id="mode-caption">
+            Router dinamis otomatis memilih Dense (semantik) atau Hybrid (Dense + BM25) sesuai kueri.
+          </p>
+        </div>
+
+        <div class="chat-stream" id="chat-stream" aria-live="polite"></div>
+
+        <div class="composer-area">
+          <div class="slash-popover" id="slash-popover" role="listbox" aria-label="Saran perintah slash"></div>
+
+          <label for="question-input" class="input-label">
+            Pertanyaan Akademik atau Perintah Slash (/start, /help, /new, /history, /open, /debug)
+          </label>
+          <div class="composer-row">
+            <textarea
+              id="question-input"
+              class="composer-textarea"
+              rows="2"
+              placeholder="Ketik pertanyaan akademik atau awali dengan / untuk perintah slash..."
+              oninput="handleInputChange(this.value)"
+              onkeydown="handleInputKeydown(event)"
+            ></textarea>
+            <button type="button" class="btn btn-compact btn-primary" id="btn-send" onclick="submitUserInput()">
+              <span>Kirim</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2 8H14M14 8L9 3M14 8L9 13" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </button>
+          </div>
+          <div class="composer-hint">
+            <span>Enter untuk kirim · Shift+Enter untuk baris baru</span>
+            <span id="active-mode-readout">Mode aktif: AUTO · Endpoint: POST /api/chat</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT RAIL: QDRANT RETRIEVAL INSPECTOR -->
+      <aside class="inspector-rail" id="inspector-rail" aria-label="Inspeksi retrieval Qdrant">
+        <div class="rail-header">
+          <h2 class="mono-label">Qdrant Retrieval Inspector</h2>
+          <span class="mono-label" id="inspector-turn-label">Belum Ada Data</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-tile is-lead">
+            <span class="mono-label">Top Score</span>
+            <span class="kpi-value" id="kpi-top-score">—</span>
+            <span class="kpi-sub">Cosine / RRF</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="mono-label">Strategy</span>
+            <span class="kpi-value" id="kpi-strategy" style="font-size: 1.125rem;">—</span>
+            <span class="kpi-sub" id="kpi-confidence-sub">Confidence: —</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="mono-label">Confidence</span>
+            <span class="kpi-value" id="kpi-confidence-label" style="font-size: 1.125rem;">—</span>
+            <span class="kpi-sub" id="kpi-confidence-level">Level: —</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="mono-label">Matched Chunks</span>
+            <span class="kpi-value" id="kpi-match-count">0</span>
+            <span class="kpi-sub">knowledge_chunks</span>
+          </div>
+        </div>
+
+        <div class="inspector-section">
+          <h3 class="mono-label">Rewritten Query (Groq)</h3>
+          <div class="rewritten-box" id="inspector-rewritten">
+            <span style="color: var(--on-surface-variant);">Kirim pertanyaan atau jalankan /debug untuk melihat hasil query rewriting.</span>
+          </div>
+        </div>
+
+        <div class="inspector-section">
+          <h3 class="mono-label">Dokumen Referensi (knowledge_documents)</h3>
+          <div class="ref-doc-list" id="inspector-docs">
+            <span style="font-size: 0.875rem; color: var(--on-surface-variant);">Belum ada dokumen referensi.</span>
+          </div>
+        </div>
+
+        <div class="inspector-section">
+          <h3 class="mono-label">Daftar Chunk Qdrant (matches)</h3>
+          <div class="chunk-list" id="inspector-chunks">
+            <span style="font-size: 0.875rem; color: var(--on-surface-variant);">Potongan teks (chunk_id, section, halaman, skor) akan tampil di sini setelah retrieval.</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const API_ENDPOINT = `/api/chat`;
+
+    const SLASH_COMMANDS = [
+      { cmd: `/start`, desc: `Menampilkan sambutan & ringkasan kemampuan Kurubot` },
+      { cmd: `/help`, desc: `Daftar seluruh perintah slash dan contoh pertanyaan` },
+      { cmd: `/new`, desc: `Membuat sesi percakapan baru yang bersih` },
+      { cmd: `/history`, desc: `Menampilkan seluruh riwayat percakapan bernomor` },
+      { cmd: `/open `, desc: `Membuka percakapan berdasarkan nomor, misal /open 1` },
+      { cmd: `/debug `, desc: `Menjalankan retrieval RAG dan menyoroti debug Qdrant` }
+    ];
+
+    const STARTER_PROMPTS = [
+      {
+        tag: `Panduan Web ULT`,
+        question: `Bagaimana cara mahasiswa mendaftar akun dan login ke web ULT?`
+      },
+      {
+        tag: `Tugas Akhir Fasilkom`,
+        question: `Apa saja syarat dan alur informasi tugas akhir di Fasilkom?`
+      },
+      {
+        tag: `Mode Hybrid · Kode SK`,
+        question: `Berapa kuota skripsi sesuai SK No. 104/FASILKOM/2026?`
+      },
+      {
+        tag: `Prosedur Wisuda`,
+        question: `Bagaimana prosedur bebas pustaka untuk pendaftaran wisuda ke-70?`
+      }
+    ];
+
+    const MODE_DESCRIPTIONS = {
+      AUTO: `Router dinamis otomatis memilih Dense (semantik) atau Hybrid (Dense + BM25) sesuai kueri.`,
+      DENSE: `Pencarian semantik murni menggunakan vektor dense intfloat/multilingual-e5-large (1024 dim).`,
+      HYBRID: `Gabungan Dense + Sparse (BM25/RRF) untuk mencocokkan makna sekaligus nomor SK & istilah teknis.`
+    };
+
+    let appState = {
+      mode: `AUTO`,
+      activeConversationId: null,
+      inspectedMessageId: null,
+      isSending: false,
+      lastFailedQuestion: null,
+      conversations: []
+    };
+
+    function createId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function formatTime(isoStr) {
+      try {
+        const d = new Date(isoStr);
+        return d.toLocaleTimeString(`id-ID`, { hour: `2-digit`, minute: `2-digit` });
+      } catch (e) {
+        return `--:--`;
+      }
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return ``;
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function isSafeHttpUrl(url) {
+      if (typeof url !== `string`) return false;
+      const trimmed = url.trim();
+      return trimmed.startsWith(`https://`) || trimmed.startsWith(`http://`);
+    }
+
+    function formatAnswerHtml(rawText) {
+      const text = String(rawText || ``).trim();
+      if (!text) return `<p>Tidak ada jawaban dari backend.</p>`;
+
+      const lines = text.split(/\r?\n/);
+      let htmlParts = [];
+      let inList = false;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) {
+          if (inList) {
+            htmlParts.push(`</ul>`);
+            inList = false;
+          }
+          continue;
+        }
+
+        const bulletMatch = line.match(/^(?:[-•*]|\d+\.)\s+(.*)$/);
+        if (bulletMatch) {
+          if (!inList) {
+            htmlParts.push(`<ul>`);
+            inList = true;
+          }
+          htmlParts.push(`<li>${formatInlineRich(bulletMatch[1])}</li>`);
+        } else {
+          if (inList) {
+            htmlParts.push(`</ul>`);
+            inList = false;
+          }
+          htmlParts.push(`<p>${formatInlineRich(line)}</p>`);
+        }
+      }
+
+      if (inList) {
+        htmlParts.push(`</ul>`);
+      }
+
+      return htmlParts.join(``);
+    }
+
+    function copyDownloadUrl(url, btn) {
+      if (!url) return;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(url).then(function () {
+          if (btn) {
+            const prev = btn.textContent;
+            btn.textContent = `Tersalin`;
+            setTimeout(function () { btn.textContent = prev; }, 1800);
+          }
+        }).catch(function () {});
+      }
+    }
+
+    function formatInlineRich(rawLine) {
+      let safe = escapeHtml(rawLine);
+      safe = safe.replace(/`([^`]+)`/g, `<code>$1</code>`);
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, `<strong>$1</strong>`);
+      safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_m, label, url) {
+        return `<a href="${url}" rel="noopener noreferrer">${label}</a>`;
+      });
+      return safe;
+    }
+
+    function getActiveConversation() {
+      const found = appState.conversations.find(function (c) {
+        return c.id === appState.activeConversationId;
+      });
+      if (found) return found;
+      if (appState.conversations.length > 0) {
+        appState.activeConversationId = appState.conversations[0].id;
+        return appState.conversations[0];
+      }
+      const created = createNewConversationObject(`Percakapan Baru`);
+      appState.conversations.unshift(created);
+      appState.activeConversationId = created.id;
+      return created;
+    }
+
+    function createNewConversationObject(title) {
+      const now = new Date().toISOString();
+      return {
+        id: createId(`conv`),
+        title: title || `Percakapan Baru`,
+        createdAt: now,
+        updatedAt: now,
+        messages: []
+      };
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          const compactConversations = appState.conversations.slice(0, 15).map(function (c) {
+            return {
+              id: c.id,
+              title: c.title,
+              createdAt: c.createdAt,
+              updatedAt: c.updatedAt,
+              messages: c.messages.slice(-30)
+            };
+          });
+          await window.notebookAppApi.setAppState({
+            mode: appState.mode,
+            activeConversationId: appState.activeConversationId,
+            inspectedMessageId: appState.inspectedMessageId,
+            conversations: compactConversations
+          });
+        } catch (err) {
+          /* Ignore state size edge cases silently */
+        }
+      }
+    }
+
+    async function restoreState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && Array.isArray(saved.conversations) && saved.conversations.length > 0) {
+            appState.conversations = saved.conversations;
+            appState.activeConversationId = saved.activeConversationId || saved.conversations[0].id;
+            appState.mode = [`AUTO`, `DENSE`, `HYBRID`].includes(saved.mode) ? saved.mode : `AUTO`;
+            appState.inspectedMessageId = saved.inspectedMessageId || null;
+            return;
+          }
+        } catch (err) {
+          /* Fall back to fresh state */
+        }
+      }
+      const initial = createNewConversationObject(`Percakapan Baru`);
+      appState.conversations = [initial];
+      appState.activeConversationId = initial.id;
+    }
+
+    function setBackendStatus(stateType, text) {
+      const dot = document.getElementById(`backend-status-dot`);
+      const label = document.getElementById(`backend-status-text`);
+      if (dot) {
+        dot.classList.remove(`is-ok`, `is-error`, `is-busy`);
+        if (stateType === `ok`) dot.classList.add(`is-ok`);
+        if (stateType === `error`) dot.classList.add(`is-error`);
+        if (stateType === `busy`) dot.classList.add(`is-busy`);
+      }
+      if (label) {
+        label.textContent = text;
+      }
+    }
+
+    function setRetrievalMode(mode) {
+      if (![`AUTO`, `DENSE`, `HYBRID`].includes(mode)) return;
+      appState.mode = mode;
+
+      [`AUTO`, `DENSE`, `HYBRID`].forEach(function (m) {
+        const btn = document.getElementById(`mode-btn-${m}`);
+        if (btn) {
+          const isActive = m === mode;
+          btn.classList.toggle(`is-active`, isActive);
+          btn.setAttribute(`aria-selected`, isActive ? `true` : `false`);
+        }
+      });
+
+      const caption = document.getElementById(`mode-caption`);
+      if (caption) caption.textContent = MODE_DESCRIPTIONS[mode];
+
+      const readout = document.getElementById(`active-mode-readout`);
+      if (readout) readout.textContent = `Mode aktif: ${mode} · Endpoint: POST /api/chat`;
+
+      persistState();
+    }
+
+    function renderHistoryList() {
+      const listEl = document.getElementById(`history-list`);
+      const countEl = document.getElementById(`history-count-label`);
+      if (!listEl) return;
+
+      if (countEl) {
+        countEl.textContent = `${appState.conversations.length} Sesi`;
+      }
+
+      listEl.innerHTML = appState.conversations.map(function (conv, idx) {
+        const isActive = conv.id === appState.activeConversationId;
+        const msgCount = conv.messages.length;
+        const timeStr = formatTime(conv.updatedAt);
+        return `
+          <button
+            type="button"
+            class="history-item ${isActive ? `is-active` : ``}"
+            role="listitem"
+            onclick="switchConversation('${escapeHtml(conv.id)}')"
+          >
+            <span class="history-item-title">${idx + 1}. ${escapeHtml(conv.title)}</span>
+            <span class="history-item-meta">
+              <span>${msgCount} pesan</span>
+              <span>${escapeHtml(timeStr)}</span>
+            </span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function switchConversation(convId) {
+      const target = appState.conversations.find(function (c) {
+        return c.id === convId;
+      });
+      if (!target) return;
+
+      appState.activeConversationId = target.id;
+      const latestRag = findLatestRagMessage(target);
+      appState.inspectedMessageId = latestRag ? latestRag.id : null;
+
+      renderAll();
+      persistState();
+    }
+
+    function findLatestRagMessage(conv) {
+      if (!conv || !Array.isArray(conv.messages)) return null;
+      for (let i = conv.messages.length - 1; i >= 0; i--) {
+        const m = conv.messages[i];
+        if (m.role === `assistant` && m.ragData) {
+          return m;
+        }
+      }
+      return null;
+    }
+
+    function getConfidencePillClass(level) {
+      const norm = String(level || ``).toLowerCase();
+      if (norm === `high` || norm === `tinggi`) return `tag-positive`;
+      if (norm === `medium` || norm === `sedang`) return `tag-warning`;
+      if (norm === `low` || norm === `rendah`) return `tag-error`;
+      return ``;
+    }
+
+    function renderChatStream() {
+      const stream = document.getElementById(`chat-stream`);
+      if (!stream) return;
+
+      const conv = getActiveConversation();
+      if (!conv.messages || conv.messages.length === 0) {
+        stream.innerHTML = `
+          <div class="empty-state">
+            <span class="mono-label">Sistem Siap · Qdrant + MinerU + Groq + Supabase</span>
+            <h2>Mulai tanya jawab akademik dengan <strong>Kurubot</strong></h2>
+            <p>
+              Kirim pertanyaan seputar panduan web ULT, syarat pendaftaran sidang, tugas akhir, atau aturan akademik lainnya.
+              Frontend ini mengirim permintaan langsung ke backend FastAPI melalui <code>POST /api/chat</code>.
+            </p>
+            <div class="starter-grid">
+              ${STARTER_PROMPTS.map(function (item, idx) {
+                return `
+                  <button type="button" class="starter-card" onclick="sendStarterPrompt(${idx})">
+                    <span class="starter-card-tag">${escapeHtml(item.tag)}</span>
+                    <span class="starter-card-q">${escapeHtml(item.question)}</span>
+                  </button>
+                `;
+              }).join(``)}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const itemsHtml = conv.messages.map(function (msg) {
+        if (msg.role === `user`) {
+          return `
+            <article class="msg-row msg-user">
+              <div class="msg-card-user">
+                <div class="msg-meta-top">
+                  <span class="mono-label">Anda</span>
+                  <span class="tag-pill tag-pill-mono">${escapeHtml(msg.mode || appState.mode)} · ${escapeHtml(formatTime(msg.timestamp))}</span>
+                </div>
+                <div class="answer-body" style="margin-top: var(--space-sm);">
+                  <p>${escapeHtml(msg.text)}</p>
+                </div>
+              </div>
+            </article>
+          `;
+        }
+
+        if (msg.role === `error`) {
+          return `
+            <article class="msg-row msg-assistant">
+              <div class="msg-card-error" role="alert">
+                <div class="msg-meta-top">
+                  <span class="mono-label" style="color: var(--error);">Koneksi Backend FastAPI Gagal</span>
+                  <span class="mono-label">${escapeHtml(formatTime(msg.timestamp))}</span>
+                </div>
+                <div class="answer-body">
+                  <p><strong>${escapeHtml(msg.errorTitle || `Tidak dapat terhubung ke endpoint POST /api/chat`)}</strong></p>
+                  <p>${escapeHtml(msg.errorDetail || `Pastikan server FastAPI sudah berjalan dan melayani file index.html ini atau mengizinkan request /api/chat.`)}</p>
+                  <p>Langkah perbaikan: jalankan backend FastAPI di terminal (misal <code>uvicorn main:app --reload --port 8000</code>), pastikan koleksi Qdrant aktif, lalu klik <strong>Coba Kirim Ulang</strong>.</p>
+                </div>
+                <div class="next-moves-row">
+                  ${msg.originalQuestion ? `
+                    <button type="button" class="btn btn-compact btn-primary" onclick="retryQuestion('${escapeHtml(msg.originalQuestion)}')">
+                      Coba Kirim Ulang
+                    </button>
+                  ` : ``}
+                  <button type="button" class="btn btn-compact btn-secondary" onclick="loadMockPreviewResponse('${escapeHtml(msg.originalQuestion || `Bagaimana cara mendaftar akun mahasiswa?`)}')">
+                    Muat Contoh Respons (Simulasi UI)
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }
+
+        if (msg.role === `system`) {
+          return `
+            <article class="msg-row msg-assistant">
+              <div class="msg-card-assistant">
+                <div class="msg-meta-top">
+                  <span class="mono-label">Kurubot · Perintah ${escapeHtml(msg.command || `Sistem`)}</span>
+                  <span class="mono-label">${escapeHtml(formatTime(msg.timestamp))}</span>
+                </div>
+                <div class="answer-body">${msg.html || formatAnswerHtml(msg.text)}</div>
+                ${renderHistoryShortcuts(msg.historyLinks)}
+              </div>
+            </article>
+          `;
+        }
+
+        const data = msg.ragData || {};
+        const isInspected = appState.inspectedMessageId === msg.id;
+        const confClass = getConfidencePillClass(data.confidenceLevel);
+        const topScoreText = typeof data.topScore === `number` ? data.topScore.toFixed(4) : `—`;
+        const matchesCount = Array.isArray(data.matches) ? data.matches.length : 0;
+        const docs = Array.isArray(data.referencedDocs) ? data.referencedDocs : [];
+        const moves = Array.isArray(data.nextMoves) ? data.nextMoves : [];
+
+        return `
+          <article class="msg-row msg-assistant">
+            <div class="msg-card-assistant ${isInspected ? `is-inspected` : ``}">
+              <div class="msg-meta-top">
+                <div class="telemetry-strip">
+                  <span class="mono-label">Kurubot</span>
+                  ${msg.isSimulated ? `<span class="tag-pill tag-pill-mono tag-warning">Simulasi UI Lokal</span>` : ``}
+                  <span class="tag-pill tag-pill-mono">Strategi: ${escapeHtml(data.strategy || appState.mode)}</span>
+                  <span class="tag-pill tag-pill-mono">Top Score: ${escapeHtml(topScoreText)}</span>
+                  ${data.confidenceLabel ? `<span class="tag-pill ${confClass}">${escapeHtml(data.confidenceLabel)} (${escapeHtml(data.confidenceLevel || `-`)})</span>` : ``}
+                </div>
+                <button type="button" class="btn btn-compact btn-ghost" onclick="inspectMessage('${escapeHtml(msg.id)}')">
+                  ${isInspected ? `Sedang Diinspeksi` : `Inspeksi (${matchesCount} chunk)`}
+                </button>
+              </div>
+
+              ${data.rewrittenQuery ? `
+                <div class="rewritten-box">
+                  <span class="mono-label">Rewritten Query (Groq)</span>
+                  <span>${escapeHtml(data.rewrittenQuery)}</span>
+                </div>
+              ` : ``}
+
+              <div class="answer-body">
+                ${formatAnswerHtml(data.answer || msg.text)}
+              </div>
+
+              ${docs.length > 0 ? `
+                <div class="ref-docs-block">
+                  <span class="mono-label">Sumber Referensi Dokumen (knowledge_documents)</span>
+                  <div class="ref-doc-list">
+                    ${docs.map(function (doc, dIdx) {
+                      const title = doc.title || `Dokumen Akademik`;
+                      const fileName = doc.file_name || ``;
+                      const url = doc.download_url || ``;
+                      return `
+                        <div class="ref-doc-item">
+                          <div>
+                            <div class="ref-doc-title">${dIdx + 1}. ${escapeHtml(title)}</div>
+                            ${fileName ? `<div class="ref-doc-file">${escapeHtml(fileName)}</div>` : ``}
+                            ${isSafeHttpUrl(url) ? `<div class="ref-doc-file">${escapeHtml(url)}</div>` : ``}
+                          </div>
+                          ${isSafeHttpUrl(url) ? `
+                            <div class="inline-confirm-row">
+                              <a class="btn btn-compact btn-secondary" href="${escapeHtml(url)}" rel="noopener noreferrer">
+                                Buka PDF
+                              </a>
+                              <button type="button" class="btn btn-compact btn-ghost" onclick="copyDownloadUrl('${escapeHtml(url)}', this)">
+                                Salin URL
+                              </button>
+                            </div>
+                          ` : `<span class="mono-label">Tautan tidak tersedia</span>`}
+                        </div>
+                      `;
+                    }).join(``)}
+                  </div>
+                </div>
+              ` : ``}
+
+              ${moves.length > 0 ? `
+                <div class="next-moves-block">
+                  <span class="mono-label">Suggest Next Move · Langkah Selanjutnya</span>
+                  <div class="next-moves-row">
+                    ${moves.map(function (moveItem, mIdx) {
+                      const label = typeof moveItem === `string` ? moveItem : (moveItem.label || moveItem.title || moveItem.question || `Lanjutkan`);
+                      const q = typeof moveItem === `string` ? moveItem : (moveItem.question || moveItem.query || label);
+                      return `
+                        <button type="button" class="next-move-btn" onclick="sendNextMove('${escapeHtml(q)}')">
+                          ${mIdx + 1}. ${escapeHtml(label)}
+                        </button>
+                      `;
+                    }).join(``)}
+                  </div>
+                </div>
+              ` : ``}
+
+              <div class="msg-actions-footer">
+                <div class="rating-group">
+                  <span class="mono-label" style="margin-right: var(--space-xs);">Evaluasi:</span>
+                  <button type="button" class="rate-btn ${msg.rating === 1 ? `is-selected` : ``}" onclick="rateMessage('${escapeHtml(msg.id)}', 1)">
+                    Membantu
+                  </button>
+                  <button type="button" class="rate-btn ${msg.rating === 0 ? `is-selected` : ``}" onclick="rateMessage('${escapeHtml(msg.id)}', 0)">
+                    Kurang Tepat
+                  </button>
+                </div>
+                <span class="mono-label">${escapeHtml(formatTime(msg.timestamp))}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join(``);
+
+      const loadingHtml = appState.isSending ? `
+        <div class="loading-row" role="status">
+          <span class="mono-label" style="color: var(--primary);">Memproses</span>
+          <span>Menjalankan query rewriting, embedding E5-large, dan pencarian Qdrant (${escapeHtml(appState.mode)})…</span>
+        </div>
+      ` : ``;
+
+      stream.innerHTML = itemsHtml + loadingHtml;
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function renderHistoryShortcuts(links) {
+      if (!Array.isArray(links) || links.length === 0) return ``;
+      return `
+        <div class="next-moves-block">
+          <span class="mono-label">Buka Sesi Cepat</span>
+          <div class="next-moves-row">
+            ${links.map(function (item) {
+              return `
+                <button type="button" class="next-move-btn" onclick="executeSlashCommand('/open ${item.index}')">
+                  /open ${item.index} — ${escapeHtml(item.title)}
+                </button>
+              `;
+            }).join(``)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInspector() {
+      const turnLabel = document.getElementById(`inspector-turn-label`);
+      const kpiScore = document.getElementById(`kpi-top-score`);
+      const kpiStrategy = document.getElementById(`kpi-strategy`);
+      const kpiConfSub = document.getElementById(`kpi-confidence-sub`);
+      const kpiConfLabel = document.getElementById(`kpi-confidence-label`);
+      const kpiConfLevel = document.getElementById(`kpi-confidence-level`);
+      const kpiCount = document.getElementById(`kpi-match-count`);
+      const rewrittenEl = document.getElementById(`inspector-rewritten`);
+      const docsEl = document.getElementById(`inspector-docs`);
+      const chunksEl = document.getElementById(`inspector-chunks`);
+
+      const conv = getActiveConversation();
+      let msg = null;
+      if (appState.inspectedMessageId) {
+        msg = conv.messages.find(function (m) {
+          return m.id === appState.inspectedMessageId;
+        });
+      }
+      if (!msg) {
+        msg = findLatestRagMessage(conv);
+      }
+
+      if (!msg || !msg.ragData) {
+        if (turnLabel) turnLabel.textContent = `Belum Ada Data`;
+        if (kpiScore) kpiScore.textContent = `—`;
+        if (kpiStrategy) kpiStrategy.textContent = `—`;
+        if (kpiConfSub) kpiConfSub.textContent = `Mode: ${appState.mode}`;
+        if (kpiConfLabel) kpiConfLabel.textContent = `—`;
+        if (kpiConfLevel) kpiConfLevel.textContent = `Level: —`;
+        if (kpiCount) kpiCount.textContent = `0`;
+        if (rewrittenEl) rewrittenEl.innerHTML = `<span style="color: var(--on-surface-variant);">Kirim pertanyaan atau jalankan /debug untuk melihat hasil query rewriting.</span>`;
+        if (docsEl) docsEl.innerHTML = `<span style="font-size: 0.875rem; color: var(--on-surface-variant);">Belum ada dokumen referensi.</span>`;
+        if (chunksEl) chunksEl.innerHTML = `<span style="font-size: 0.875rem; color: var(--on-surface-variant);">Potongan teks (chunk_id, section, halaman, skor) akan tampil di sini setelah retrieval.</span>`;
+        return;
+      }
+
+      const d = msg.ragData;
+      const matches = Array.isArray(d.matches) ? d.matches : [];
+      const docs = Array.isArray(d.referencedDocs) ? d.referencedDocs : [];
+
+      if (turnLabel) turnLabel.textContent = msg.isSimulated ? `Simulasi UI · ${formatTime(msg.timestamp)}` : `Aktif · ${formatTime(msg.timestamp)}`;
+      if (kpiScore) kpiScore.textContent = typeof d.topScore === `number` ? d.topScore.toFixed(4) : `—`;
+      if (kpiStrategy) kpiStrategy.textContent = d.strategy || appState.mode;
+      if (kpiConfSub) kpiConfSub.textContent = `Requested: ${msg.requestedMode || appState.mode}`;
+      if (kpiConfLabel) kpiConfLabel.textContent = d.confidenceLabel || `—`;
+      if (kpiConfLevel) kpiConfLevel.textContent = `Level: ${d.confidenceLevel || `-`}`;
+      if (kpiCount) kpiCount.textContent = String(matches.length);
+
+      if (rewrittenEl) {
+        rewrittenEl.innerHTML = `<span>${escapeHtml(d.rewrittenQuery || `(Tidak ada perubahan kueri)`)}</span>`;
+      }
+
+      if (docsEl) {
+        if (docs.length === 0) {
+          docsEl.innerHTML = `<span style="font-size: 0.875rem; color: var(--on-surface-variant);">Tidak ada dokumen referensi terkait.</span>`;
+        } else {
+          docsEl.innerHTML = docs.map(function (doc) {
+            return `
+              <div class="ref-doc-item" style="background: var(--background);">
+                <div>
+                  <div class="ref-doc-title">${escapeHtml(doc.title || `Dokumen`)}</div>
+                  ${doc.file_name ? `<div class="ref-doc-file">${escapeHtml(doc.file_name)}</div>` : ``}
+                  ${isSafeHttpUrl(doc.download_url) ? `<div class="ref-doc-file">${escapeHtml(doc.download_url)}</div>` : ``}
+                </div>
+                ${isSafeHttpUrl(doc.download_url) ? `<a href="${escapeHtml(doc.download_url)}" rel="noopener noreferrer" class="mono-label">PDF</a>` : ``}
+              </div>
+            `;
+          }).join(``);
+        }
+      }
+
+      if (chunksEl) {
+        if (matches.length === 0) {
+          chunksEl.innerHTML = `<span style="font-size: 0.875rem; color: var(--on-surface-variant);">Qdrant tidak mengembalikan chunk yang cocok.</span>`;
+        } else {
+          chunksEl.innerHTML = matches.map(function (chunk, idx) {
+            const scoreStr = typeof chunk.score === `number` ? chunk.score.toFixed(4) : `0.0000`;
+            const pageStart = chunk.page_start !== undefined && chunk.page_start !== null ? chunk.page_start : `-`;
+            const pageEnd = chunk.page_end !== undefined && chunk.page_end !== null ? chunk.page_end : pageStart;
+            const pageLabel = pageStart === pageEnd ? `Hal. ${pageStart}` : `Hal. ${pageStart}–${pageEnd}`;
+            const fullText = String(chunk.text || ``).trim();
+            const isLong = fullText.length > 210;
+            const previewText = isLong ? `${fullText.slice(0, 210)}…` : fullText;
+            const chunkDomId = `chunk-text-${idx}`;
+            return `
+              <div class="chunk-card ${idx === 0 ? `is-top` : ``}">
+                <div class="chunk-card-head">
+                  <span class="mono-label">Rank #${idx + 1} · ${escapeHtml(pageLabel)}</span>
+                  <span class="chunk-score">${escapeHtml(scoreStr)}</span>
+                </div>
+                <div class="chunk-id">${escapeHtml(chunk.chunk_id || `UNKNOWN_CHUNK`)}</div>
+                <div class="chunk-section-title">${escapeHtml(chunk.section || `Tanpa Bagian`)}</div>
+                <p class="chunk-text" id="${chunkDomId}" data-full="${escapeHtml(fullText)}" data-short="${escapeHtml(previewText)}" data-expanded="false">${escapeHtml(previewText)}</p>
+                ${isLong ? `
+                  <button type="button" class="chunk-toggle" onclick="toggleChunkText('${chunkDomId}', this)">
+                    Lihat teks penuh
+                  </button>
+                ` : ``}
+              </div>
+            `;
+          }).join(``);
+        }
+      }
+    }
+
+    function toggleChunkText(elId, btn) {
+      const p = document.getElementById(elId);
+      if (!p) return;
+      const expanded = p.dataset.expanded === `true`;
+      if (expanded) {
+        p.textContent = p.dataset.short || ``;
+        p.dataset.expanded = `false`;
+        if (btn) btn.textContent = `Lihat teks penuh`;
+      } else {
+        p.textContent = p.dataset.full || ``;
+        p.dataset.expanded = `true`;
+        if (btn) btn.textContent = `Ringkas teks`;
+      }
+    }
+
+    function renderAll() {
+      setRetrievalMode(appState.mode);
+      renderHistoryList();
+      renderChatStream();
+      renderInspector();
+    }
+
+    function inspectMessage(msgId) {
+      appState.inspectedMessageId = msgId;
+      renderChatStream();
+      renderInspector();
+      const inspector = document.getElementById(`inspector-rail`);
+      if (inspector && window.innerWidth <= 760) {
+        inspector.classList.add(`is-mobile-open`);
+      }
+      persistState();
+    }
+
+    function rateMessage(msgId, ratingVal) {
+      const conv = getActiveConversation();
+      const msg = conv.messages.find(function (m) {
+        return m.id === msgId;
+      });
+      if (!msg) return;
+      msg.rating = msg.rating === ratingVal ? null : ratingVal;
+      renderChatStream();
+      persistState();
+    }
+
+    function handleInputChange(val) {
+      const popover = document.getElementById(`slash-popover`);
+      if (!popover) return;
+      const trimmed = val.trimStart();
+      if (!trimmed.startsWith(`/`)) {
+        popover.classList.remove(`is-open`);
+        return;
+      }
+
+      const token = trimmed.split(/\s+/)[0].toLowerCase();
+      const matches = SLASH_COMMANDS.filter(function (c) {
+        return c.cmd.trim().toLowerCase().startsWith(token);
+      });
+
+      if (matches.length === 0 || (trimmed.includes(` `) && !trimmed.startsWith(`/open`) && !trimmed.startsWith(`/debug`))) {
+        popover.classList.remove(`is-open`);
+        return;
+      }
+
+      popover.innerHTML = matches.map(function (item) {
+        return `
+          <button type="button" class="slash-option" onclick="selectSlashPopover('${escapeHtml(item.cmd)}')">
+            <span class="slash-cmd-name">${escapeHtml(item.cmd.trim())}</span>
+            <span class="slash-cmd-desc">${escapeHtml(item.desc)}</span>
+          </button>
+        `;
+      }).join(``);
+      popover.classList.add(`is-open`);
+    }
+
+    function selectSlashPopover(cmdStr) {
+      const input = document.getElementById(`question-input`);
+      const popover = document.getElementById(`slash-popover`);
+      if (popover) popover.classList.remove(`is-open`);
+      if (!input) return;
+
+      if (cmdStr.endsWith(` `)) {
+        input.value = cmdStr;
+        input.focus();
+      } else {
+        input.value = ``;
+        executeSlashCommand(cmdStr);
+      }
+    }
+
+    function handleInputKeydown(event) {
+      if (event.key === `Enter` && !event.shiftKey) {
+        event.preventDefault();
+        submitUserInput();
+      } else if (event.key === `Escape`) {
+        const popover = document.getElementById(`slash-popover`);
+        if (popover) popover.classList.remove(`is-open`);
+      }
+    }
+
+    function submitUserInput() {
+      if (appState.isSending) return;
+      const input = document.getElementById(`question-input`);
+      const popover = document.getElementById(`slash-popover`);
+      if (popover) popover.classList.remove(`is-open`);
+      if (!input) return;
+
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = ``;
+
+      if (text.startsWith(`/`)) {
+        executeSlashCommand(text);
+      } else {
+        sendQuestionToBackend(text, false);
+      }
+    }
+
+    function runQuickCommand(cmd) {
+      executeSlashCommand(cmd);
+    }
+
+    function prefillSlash(prefix) {
+      const input = document.getElementById(`question-input`);
+      if (!input) return;
+      input.value = prefix;
+      input.focus();
+      handleInputChange(prefix);
+    }
+
+    function sendStarterPrompt(index) {
+      const item = STARTER_PROMPTS[index];
+      if (!item) return;
+      sendQuestionToBackend(item.question, false);
+    }
+
+    function sendNextMove(question) {
+      if (!question || appState.isSending) return;
+      sendQuestionToBackend(question, false);
+    }
+
+    function retryQuestion(question) {
+      if (!question || appState.isSending) return;
+      sendQuestionToBackend(question, false);
+    }
+
+    function executeSlashCommand(rawCmd) {
+      const trimmed = rawCmd.trim();
+      const parts = trimmed.split(/\s+/);
+      const command = parts[0].toLowerCase();
+      const args = parts.slice(1).join(` `).trim();
+      const conv = getActiveConversation();
+
+      if (command === `/start`) {
+        conv.messages.push({
+          id: createId(`sys`),
+          role: `system`,
+          command: `/start`,
+          timestamp: new Date().toISOString(),
+          html: `
+            <p><strong>Halo! Saya Kurubot</strong> — Asisten Informasi Akademik berbasis RAG (Qdrant, MinerU, Groq LLM, dan Supabase).</p>
+            <p>Silakan kirim pertanyaan akademik secara langsung atau pilih mode retrieval di bagian atas:</p>
+            <ul>
+              <li><code>AUTO</code> — Router dinamis otomatis memilih strategi Dense atau Hybrid.</li>
+              <li><code>DENSE</code> — Pencarian semantik 1024 dimensi dengan <code>intfloat/multilingual-e5-large</code>.</li>
+              <li><code>HYBRID</code> — Kombinasi Dense + Sparse BM25/RRF untuk nomor SK, kode pasal, atau istilah teknis.</li>
+            </ul>
+            <p>Gunakan perintah <code>/help</code> untuk melihat daftar lengkap perintah slash.</p>
+          `
+        });
+        conv.updatedAt = new Date().toISOString();
+        renderAll();
+        persistState();
+        return;
+      }
+
+      if (command === `/help`) {
+        conv.messages.push({
+          id: createId(`sys`),
+          role: `system`,
+          command: `/help`,
+          timestamp: new Date().toISOString(),
+          html: `
+            <p><strong>Panduan Perintah Slash Kurubot</strong></p>
+            <ul>
+              <li><code>/start</code> — Memulai dan menampilkan profil sistem Kurubot.</li>
+              <li><code>/help</code> — Menampilkan daftar perintah dan contoh pertanyaan.</li>
+              <li><code>/new</code> — Membuat sesi percakapan baru tanpa menghapus riwayat lama.</li>
+              <li><code>/history</code> — Menampilkan daftar semua sesi percakapan beserta nomor urutnya.</li>
+              <li><code>/open &lt;nomor&gt;</code> — Membuka percakapan dari riwayat (contoh: <code>/open 1</code>).</li>
+              <li><code>/debug &lt;pertanyaan&gt;</code> — Mengirim kueri ke <code>/api/chat</code> dan menyoroti skor chunk Qdrant serta query rewriting di panel Inspector.</li>
+            </ul>
+          `
+        });
+        conv.updatedAt = new Date().toISOString();
+        renderAll();
+        persistState();
+        return;
+      }
+
+      if (command === `/new`) {
+        handleSlashNew();
+        return;
+      }
+
+      if (command === `/history`) {
+        const links = appState.conversations.map(function (c, i) {
+          return { index: i + 1, title: c.title };
+        });
+        const listHtml = appState.conversations.map(function (c, i) {
+          const activeMark = c.id === appState.activeConversationId ? ` <strong>(Aktif)</strong>` : ``;
+          return `<li><strong>${i + 1}.</strong> ${escapeHtml(c.title)} — ${c.messages.length} pesan${activeMark}</li>`;
+        }).join(``);
+
+        conv.messages.push({
+          id: createId(`sys`),
+          role: `system`,
+          command: `/history`,
+          timestamp: new Date().toISOString(),
+          html: `<p><strong>Daftar Riwayat Percakapan (${appState.conversations.length} sesi):</strong></p><ul>${listHtml}</ul><p>Ketik <code>/open &lt;nomor&gt;</code> atau klik tombol sesi di bawah ini.</p>`,
+          historyLinks: links
+        });
+        conv.updatedAt = new Date().toISOString();
+        renderAll();
+        persistState();
+        return;
+      }
+
+      if (command === `/open`) {
+        const idx = parseInt(args, 10);
+        if (isNaN(idx) || idx < 1 || idx > appState.conversations.length) {
+          conv.messages.push({
+            id: createId(`sys`),
+            role: `system`,
+            command: `/open`,
+            timestamp: new Date().toISOString(),
+            html: `<p>Nomor percakapan tidak valid. Gunakan format <code>/open 1</code> hingga <code>/open ${appState.conversations.length}</code> (lihat <code>/history</code>).</p>`
+          });
+          renderAll();
+          persistState();
+          return;
+        }
+        const target = appState.conversations[idx - 1];
+        switchConversation(target.id);
+        return;
+      }
+
+      if (command === `/debug`) {
+        if (!args) {
+          const latest = findLatestRagMessage(conv);
+          if (latest) {
+            inspectMessage(latest.id);
+          }
+          conv.messages.push({
+            id: createId(`sys`),
+            role: `system`,
+            command: `/debug`,
+            timestamp: new Date().toISOString(),
+            html: `<p>Gunakan format <code>/debug pertanyaan kamu</code> untuk menjalankan penelusuran Qdrant langsung, atau periksa panel <strong>Qdrant Retrieval Inspector</strong> di sisi kanan untuk melihat hasil kueri terakhir.</p>`
+          });
+          renderAll();
+          persistState();
+          return;
+        }
+        sendQuestionToBackend(args, true);
+        return;
+      }
+
+      conv.messages.push({
+        id: createId(`sys`),
+        role: `system`,
+        command: command,
+        timestamp: new Date().toISOString(),
+        html: `<p>Perintah <code>${escapeHtml(command)}</code> tidak dikenali. Ketik <code>/help</code> untuk melihat daftar perintah yang tersedia.</p>`
+      });
+      renderAll();
+      persistState();
+    }
+
+    function handleSlashNew() {
+      const created = createNewConversationObject(`Percakapan Baru`);
+      appState.conversations.unshift(created);
+      appState.activeConversationId = created.id;
+      appState.inspectedMessageId = null;
+      renderAll();
+      persistState();
+    }
+
+    function normalizeBackendResponse(raw) {
+      const data = raw || {};
+      const matchesRaw = Array.isArray(data.matches) ? data.matches : [];
+      const docsRaw = Array.isArray(data.referencedDocs)
+        ? data.referencedDocs
+        : (Array.isArray(data.referenced_docs) ? data.referenced_docs : []);
+      const movesRaw = Array.isArray(data.nextMoves)
+        ? data.nextMoves
+        : (Array.isArray(data.next_moves) ? data.next_moves : []);
+
+      const topScore = typeof data.topScore === `number`
+        ? data.topScore
+        : (typeof data.top_score === `number`
+          ? data.top_score
+          : (matchesRaw[0] && typeof matchesRaw[0].score === `number` ? matchesRaw[0].score : null));
+
+      return {
+        answer: data.answer || `Tidak ada jawaban dari backend.`,
+        rewrittenQuery: data.rewrittenQuery || data.rewritten_query || ``,
+        strategy: data.strategy || appState.mode,
+        topScore: topScore,
+        confidenceLevel: data.confidenceLevel || data.confidence_level || `unknown`,
+        confidenceLabel: data.confidenceLabel || data.confidence_label || `Tidak Diketahui`,
+        matches: matchesRaw,
+        referencedDocs: docsRaw,
+        nextMoves: movesRaw
+      };
+    }
+
+    async function sendQuestionToBackend(question, isDebugMode) {
+      const conv = getActiveConversation();
+      const now = new Date().toISOString();
+
+      if (conv.messages.length === 0 || conv.title === `Percakapan Baru`) {
+        conv.title = question.slice(0, 56);
+      }
+
+      conv.messages.push({
+        id: createId(`usr`),
+        role: `user`,
+        text: isDebugMode ? `/debug ${question}` : question,
+        mode: appState.mode,
+        timestamp: now
+      });
+      conv.updatedAt = now;
+
+      appState.isSending = true;
+      appState.lastFailedQuestion = null;
+      setBackendStatus(`busy`, `POST /api/chat · Memproses…`);
+
+      const sendBtn = document.getElementById(`btn-send`);
+      if (sendBtn) sendBtn.disabled = true;
+
+      renderAll();
+      persistState();
+
+      try {
+        const response = await fetch(API_ENDPOINT, {
+          method: `POST`,
+          headers: {
+            "Content-Type": `application/json`,
+            "Accept": `application/json`
+          },
+          body: JSON.stringify({
+            question: question,
+            mode: appState.mode
+          })
+        });
+
+        const contentType = response.headers.get(`content-type`) || ``;
+        if (!response.ok) {
+          let errBody = ``;
+          try {
+            errBody = await response.text();
+          } catch (e) {
+            errBody = ``;
+          }
+          throw new Error(`HTTP ${response.status} (${response.statusText || `Error`}): ${errBody.slice(0, 180) || `Endpoint /api/chat mengembalikan status error.`}`);
+        }
+
+        if (!contentType.includes(`application/json`)) {
+          throw new Error(`Respons dari /api/chat bukan JSON (Content-Type: ${contentType || `tidak diketahui`}). Kemungkinan index.html tidak dilayani oleh server FastAPI.`);
+        }
+
+        const json = await response.json();
+        const normalized = normalizeBackendResponse(json);
+
+        const assistantMsg = {
+          id: createId(`ast`),
+          role: `assistant`,
+          timestamp: new Date().toISOString(),
+          requestedMode: appState.mode,
+          isDebug: isDebugMode,
+          isSimulated: false,
+          rating: null,
+          ragData: normalized
+        };
+
+        conv.messages.push(assistantMsg);
+        conv.updatedAt = assistantMsg.timestamp;
+        appState.inspectedMessageId = assistantMsg.id;
+        setBackendStatus(`ok`, `POST /api/chat · Terhubung`);
+
+        if (isDebugMode && window.innerWidth <= 760) {
+          const inspector = document.getElementById(`inspector-rail`);
+          if (inspector) inspector.classList.add(`is-mobile-open`);
+        }
+      } catch (err) {
+        const msgText = err && err.message ? err.message : `Gagal menghubungi /api/chat`;
+        appState.lastFailedQuestion = question;
+        conv.messages.push({
+          id: createId(`err`),
+          role: `error`,
+          timestamp: new Date().toISOString(),
+          originalQuestion: question,
+          errorTitle: `Backend FastAPI belum aktif atau tidak dapat dijangkau`,
+          errorDetail: `Detail teknis: ${msgText}. Permintaan ke POST /api/chat tidak mendapat respons JSON yang valid.`
+        });
+        setBackendStatus(`error`, `POST /api/chat · Belum Aktif`);
+      } finally {
+        appState.isSending = false;
+        if (sendBtn) sendBtn.disabled = false;
+        renderAll();
+        persistState();
+      }
+    }
+
+    function loadMockPreviewResponse(questionText) {
+      const conv = getActiveConversation();
+      const q = questionText || `Bagaimana cara mahasiswa mendaftar akun web ULT?`;
+      const simulated = {
+        id: createId(`ast`),
+        role: `assistant`,
+        timestamp: new Date().toISOString(),
+        requestedMode: appState.mode,
+        isSimulated: true,
+        rating: null,
+        ragData: {
+          answer: `Berdasarkan <strong>Panduan Penggunaan Web ULT</strong>, langkah pendaftaran akun mahasiswa adalah sebagai berikut:\n- Buka halaman Daftar Mahasiswa dan masukkan <strong>NIM</strong> lalu klik tombol <strong>Periksa NIM</strong>.\n- Jika NIM valid dan terdaftar, kolom Nama dan Email akan terisi otomatis dari basis data.\n- Lengkapi kolom <strong>No. Telepon</strong>, <strong>Kata Sandi</strong>, dan <strong>Konfirmasi Kata Sandi</strong>, lalu beri tanda centang persetujuan dan klik <strong>Daftar</strong>.`,
+          rewrittenQuery: `prosedur registrasi dan pendaftaran akun mahasiswa baru di web ULT menggunakan NIM`,
+          strategy: appState.mode === `HYBRID` ? `HYBRID` : `DENSE`,
+          topScore: 0.8642,
+          confidenceLevel: `high`,
+          confidenceLabel: `Tinggi`,
+          matches: [
+            {
+              score: 0.8642,
+              chunk_id: `DOC_ULT_001_VER_001_003`,
+              section: `3. Daftar Akun Mahasiswa`,
+              page_start: 2,
+              page_end: 2,
+              text: `Pada halaman Daftar Mahasiswa terdapat beberapa form yang harus diisi antara lain NIM, Nama, Email, Kata Sandi, dan Konfirmasi Kata Sandi. Tapi mahasiswa cukup mengisi NIM saja kemudian klik tombol Periksa NIM, jika NIM benar dan terdaftar maka Form Nama dan Email akan secara otomatis terisi.`
+            },
+            {
+              score: 0.7915,
+              chunk_id: `DOC_ULT_001_VER_001_002`,
+              section: `2. Halaman Login`,
+              page_start: 1,
+              page_end: 1,
+              text: `Jika sudah memiliki akun wajib mengisi Form Email atau NIM dan Form Kata Sandi. Jika belum memiliki akun, klik pada text Daftar sekarang untuk melakukan registrasi akun.`
+            }
+          ],
+          referencedDocs: [
+            {
+              title: `Panduan Penggunaan Web ULT`,
+              file_name: `panduan_web_ult_v1.pdf`,
+              download_url: `https://example.com/panduan-web-ult-v1.pdf`
+            }
+          ],
+          nextMoves: [
+            `Bagaimana cara login ke web ULT setelah mendaftar?`,
+            `Bagaimana alur pengajuan surat pengantar magang di web ULT?`,
+            `Apa syarat pendaftaran sidang proposal Fasilkom?`
+          ]
+        }
+      };
+
+      conv.messages.push(simulated);
+      conv.updatedAt = simulated.timestamp;
+      appState.inspectedMessageId = simulated.id;
+      renderAll();
+      persistState();
+    }
+
+    function confirmClearHistory(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.remove(`btn-ghost`);
+        btn.classList.add(`btn-danger-inline`);
+        btn.textContent = `Klik lagi untuk hapus semua`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.remove(`btn-danger-inline`);
+            btn.classList.add(`btn-ghost`);
+            btn.textContent = `Bersihkan Riwayat`;
+          }
+        }, 4000);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-danger-inline`);
+      btn.classList.add(`btn-ghost`);
+      btn.textContent = `Bersihkan Riwayat`;
+
+      const fresh = createNewConversationObject(`Percakapan Baru`);
+      appState.conversations = [fresh];
+      appState.activeConversationId = fresh.id;
+      appState.inspectedMessageId = null;
+      renderAll();
+      persistState();
+    }
+
+    function toggleMobilePanel(panelName) {
+      const historyEl = document.getElementById(`history-rail`);
+      const inspectorEl = document.getElementById(`inspector-rail`);
+      if (panelName === `history` && historyEl) {
+        historyEl.classList.toggle(`is-mobile-open`);
+        if (inspectorEl) inspectorEl.classList.remove(`is-mobile-open`);
+      } else if (panelName === `inspector` && inspectorEl) {
+        inspectorEl.classList.toggle(`is-mobile-open`);
+        if (historyEl) historyEl.classList.remove(`is-mobile-open`);
+      }
+    }
+
+    function exportActiveConversation() {
+      const conv = getActiveConversation();
+      const lines = [
+        `KURUBOT — TRANSKRIP PERCAKAPAN AKADEMIK`,
+        `Judul: ${conv.title}`,
+        `Waktu Ekspor: ${new Date().toISOString()}`,
+        `==================================================`,
+        ``
+      ];
+
+      conv.messages.forEach(function (m) {
+        if (m.role === `user`) {
+          lines.push(`[USER · ${m.mode || appState.mode}] ${m.text}`);
+        } else if (m.role === `assistant` && m.ragData) {
+          lines.push(`[KURUBOT · ${m.ragData.strategy || `-`} · Score: ${m.ragData.topScore ?? `-`}]`);
+          lines.push(m.ragData.answer || ``);
+          if (m.ragData.rewrittenQuery) {
+            lines.push(`Rewritten Query: ${m.ragData.rewrittenQuery}`);
+          }
+        } else if (m.role === `error`) {
+          lines.push(`[ERROR] ${m.errorTitle}: ${m.errorDetail}`);
+        }
+        lines.push(``);
+      });
+
+      const content = lines.join(`\n`);
+      const filename = `kurubot-transkrip-${Date.now()}.txt`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      } else {
+        const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    async function initApp() {
+      await restoreState();
+      renderAll();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
