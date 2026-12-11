@@ -1,18 +1,39 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { supabase } from "../SupabaseClient";
+import { useModal } from "../components/ModalContext";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
-import { Users, MessageSquare, Clock, Star, LogOut, UploadCloud, FileText, CheckCircle2 } from 'lucide-react';
+import { Users, MessageSquare, Clock, Star, LogOut, UploadCloud, FileText, CheckCircle2, Trash2, RefreshCw, ExternalLink } from 'lucide-react';
 
 import "../styles/admin.css";
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || "https://api.kurunabot.my.id";
 const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'];
+
+const KNOWLEDGE_CATEGORIES = [
+  { id: 'CAT_REGULASI', label: 'Peraturan Akademik' },
+  { id: 'CAT_PANDUAN', label: 'Panduan ULT' },
+  { id: 'CAT_PERSURATAN', label: 'Layanan Persuratan' },
+  { id: 'CAT_SIDANG', label: 'Layanan Sidang' },
+  { id: 'CAT_WISUDA', label: 'Layanan Wisuda' },
+  { id: 'CAT_UMUM', label: 'Informasi Umum' },
+];
 
 function AdminPage() {
   const navigate = useNavigate();
+  const { showConfirm, showAlert } = useModal();
+  const fileInputRef = useRef(null);
   const [file, setFile] = useState(null);
+  const [docTitle, setDocTitle] = useState('');
+  const [docCategory, setDocCategory] = useState('CAT_REGULASI');
+  const [docDownloadUrl, setDocDownloadUrl] = useState('');
+  const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [knowledgeDocs, setKnowledgeDocs] = useState([]);
+  const [loadingDocs, setLoadingDocs] = useState(false);
+  const [deletingDocId, setDeletingDocId] = useState(null);
+  const [docsError, setDocsError] = useState('');
 
   const [platformFilter, setPlatformFilter] = useState('all'); // 'all', 'web', 'telegram'
 
@@ -39,9 +60,37 @@ function AdminPage() {
   const [csatData, setCsatData] = useState([]);
   const [failedQuestions, setFailedQuestions] = useState([]);
 
+  const fetchKnowledgeDocuments = useCallback(async () => {
+    setLoadingDocs(true);
+    setDocsError('');
+    try {
+      const res = await axios.get(`${API_BASE_URL}/knowledge/documents`, {
+        timeout: 10000,
+      });
+      console.table(
+  (res.data?.documents || []).map((doc) => ({
+    document_id: doc.document_id,
+    title: doc.title,
+    file_name: doc.file_name,
+    chunk_count: doc.chunk_count,
+  }))
+);
+      setKnowledgeDocs(res.data?.documents || []);
+    } catch (err) {
+      console.error("Failed to fetch knowledge documents:", err);
+      setDocsError(
+        err.response?.data?.detail ||
+          `Backend knowledge API (${API_BASE_URL}) tidak dapat dijangkau.`
+      );
+    } finally {
+      setLoadingDocs(false);
+    }
+  }, []);
+
   useEffect(() => {
     fetchDashboardData();
-  }, []);
+    fetchKnowledgeDocuments();
+  }, [fetchKnowledgeDocuments]);
 
   useEffect(() => {
     calculateMetrics();
@@ -269,32 +318,143 @@ function AdminPage() {
   };
 
   const handleLogout = async () => {
-    if (window.confirm("Are you sure you want to log out?")) {
+    const confirmed = await showConfirm("Are you sure you want to log out?", {
+      title: "Log Out",
+      confirmText: "Log Out",
+      cancelText: "Cancel",
+      variant: "danger"
+    });
+    if (confirmed) {
       await supabase.auth.signOut();
       localStorage.removeItem('userRole');
       navigate('/');
     }
   };
 
+  const handleSelectFile = (selectedFile) => {
+    if (!selectedFile) return;
+    setFile(selectedFile);
+    const inferredTitle = selectedFile.name
+      .replace(/\.[^/.]+$/, '')
+      .replace(/[_-]+/g, ' ')
+      .trim();
+    setDocTitle(inferredTitle);
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const dropped = e.dataTransfer?.files?.[0];
+    if (dropped) {
+      handleSelectFile(dropped);
+    }
+  };
+
   const handleFileUpload = async () => {
     if (!file) {
-      alert("Please choose a file first.");
+      await showAlert("Please choose a file first.", {
+        title: "No File Selected",
+        variant: "warning"
+      });
       return;
     }
     setUploading(true);
     const formData = new FormData();
     formData.append("file", file);
+    if (docTitle.trim()) formData.append("title", docTitle.trim());
+    formData.append("category_id", docCategory);
+    if (docDownloadUrl.trim()) formData.append("download_url", docDownloadUrl.trim());
+
     try {
-      await axios.post("http://127.0.0.1:8000/upload", formData, {
+      const res = await axios.post(`${API_BASE_URL}/upload`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
+        timeout: 180000,
       });
-      alert("Regulation uploaded & embedded successfully!");
+      const data = res.data || {};
+      console.log("UPLOAD STATUS:", res.status);
+console.log("UPLOAD RESPONSE FULL:", JSON.stringify(res.data, null, 2));
+console.log("UPLOAD RESPONSE KEYS:", Object.keys(res.data || {}));
+      console.log("UPLOAD RESPONSE:", res.status, res.data);
+      await showAlert(
+        `${data.message || "Document uploaded & embedded successfully!"}\n\nID: ${data.document_id || "-"}\nChunks: ${data.chunks_created ?? "-"} | Pages: ${data.pages_processed ?? "-"}`,
+        {
+          title: "Upload Complete",
+          variant: "success"
+        }
+      );
       setFile(null);
+      setDocTitle('');
+      setDocDownloadUrl('');
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+      await fetchKnowledgeDocuments();
     } catch (err) {
       console.error("Upload Error:", err);
-      alert("Error during file upload.");
+      console.log("UPLOAD ERROR CODE:", err.code);
+console.log("UPLOAD ERROR STATUS:", err.response?.status);
+console.log("UPLOAD ERROR DATA:", err.response?.data);
+console.log("UPLOAD ERROR MESSAGE:", err.message);
+console.log("UPLOAD ERROR URL:", err.config?.url);
+      const detail =
+        err.response?.data?.detail ||
+        (err.code === 'ERR_NETWORK'
+          ? `Tidak dapat terhubung ke backend (${API_BASE_URL}). Pastikan FastAPI server & Qdrant sedang berjalan.`
+          : err.message || "Error during file upload.");
+      await showAlert(detail, {
+        title: "Upload Failed",
+        variant: "danger"
+      });
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleDeleteDocument = async (doc) => {
+    const confirmed = await showConfirm(
+      `Hapus dokumen "${doc.title}" (${doc.document_id}) beserta seluruh chunks-nya dari Qdrant?`,
+      {
+        title: "Delete Knowledge Document",
+        confirmText: "Delete",
+        cancelText: "Cancel",
+        variant: "danger",
+      }
+    );
+    if (!confirmed) return;
+
+    setDeletingDocId(doc.document_id);
+    console.log("DELETE DOCUMENT:", doc);
+console.log("DELETE ID:", doc.document_id);
+    try {
+      await axios.delete(
+        `${API_BASE_URL}/knowledge/documents/${encodeURIComponent(doc.document_id)}`
+      );
+      await fetchKnowledgeDocuments();
+      await showAlert(`Dokumen "${doc.title}" berhasil dihapus dari Knowledge Base.`, {
+        title: "Document Deleted",
+        variant: "success",
+      });
+    } catch (err) {
+      console.error("Delete document error:", err);
+      await showAlert(
+        err.response?.data?.detail || "Gagal menghapus dokumen dari Knowledge Base.",
+        {
+          title: "Delete Failed",
+          variant: "danger",
+        }
+      );
+    } finally {
+      setDeletingDocId(null);
     }
   };
 
@@ -544,29 +704,78 @@ function AdminPage() {
             <div style={{marginTop: '2rem'}}>
                <div className="chart-header">
                   <h3>Knowledge Base</h3>
-                  <p>Upload files to retrain bot</p>
+                  <p>Upload PDF, DOCX, TXT, MD, or JSON files to index into Qdrant</p>
                </div>
-               <div className="upload-zone">
+               <div
+                 className={`upload-zone ${isDragging ? 'dragging' : ''}`}
+                 onDragOver={handleDragOver}
+                 onDragLeave={handleDragLeave}
+                 onDrop={handleDrop}
+               >
                   <UploadCloud className="upload-icon" size={40} />
-                  <h4>Upload Regulation</h4>
-                  <p>Drop file here or click to browse</p>
+                  <h4>Upload Knowledge Document</h4>
+                  <p>Drop file here or click to browse (.pdf, .docx, .txt, .md, .json)</p>
                   
                   <label className="upload-label">
                     Choose File
                     <input
+                      ref={fileInputRef}
                       type="file"
                       className="upload-input"
-                      accept=".pdf,.doc,.docx,.txt"
-                      onChange={(e) => setFile(e.target.files[0])}
+                      accept=".pdf,.docx,.txt,.md,.json"
+                      onChange={(e) => handleSelectFile(e.target.files?.[0])}
                     />
                   </label>
                   
                   {file && (
                     <div className="file-name">
-                      <FileText size={16} /> {file.name}
+                      <FileText size={16} />
+                      <span>{file.name} ({(file.size / 1024).toFixed(1)} KB)</span>
                       <CheckCircle2 size={16} color="#10b981" />
                     </div>
                   )}
+               </div>
+
+               <div className="kb-meta-fields">
+                 <div className="kb-field">
+                   <label htmlFor="kb-title">Document Title</label>
+                   <input
+                     id="kb-title"
+                     type="text"
+                     placeholder="e.g. Panduan Sidang Proposal 2026"
+                     value={docTitle}
+                     onChange={(e) => setDocTitle(e.target.value)}
+                     disabled={uploading}
+                   />
+                 </div>
+
+                 <div className="kb-field">
+                   <label htmlFor="kb-category">Category</label>
+                   <select
+                     id="kb-category"
+                     value={docCategory}
+                     onChange={(e) => setDocCategory(e.target.value)}
+                     disabled={uploading}
+                   >
+                     {KNOWLEDGE_CATEGORIES.map((cat) => (
+                       <option key={cat.id} value={cat.id}>
+                         {cat.label}
+                       </option>
+                     ))}
+                   </select>
+                 </div>
+
+                 <div className="kb-field">
+                   <label htmlFor="kb-url">Reference URL (Optional)</label>
+                   <input
+                     id="kb-url"
+                     type="url"
+                     placeholder="Leave empty to auto-serve uploaded file"
+                     value={docDownloadUrl}
+                     onChange={(e) => setDocDownloadUrl(e.target.value)}
+                     disabled={uploading}
+                   />
+                 </div>
                </div>
                
                <button 
@@ -574,8 +783,70 @@ function AdminPage() {
                   onClick={handleFileUpload} 
                   disabled={!file || uploading}
                >
-                 {uploading ? "Processing..." : "Process & Embed Document"}
+                 {uploading ? "Extracting & Embedding into Qdrant..." : "Process & Embed Document"}
                </button>
+
+               <div className="kb-docs-section">
+                 <div className="kb-docs-header">
+                   <h4>Indexed Knowledge ({knowledgeDocs.length})</h4>
+                   <button
+                     type="button"
+                     className="kb-refresh-btn"
+                     onClick={fetchKnowledgeDocuments}
+                     disabled={loadingDocs}
+                     title="Refresh documents"
+                   >
+                     <RefreshCw size={14} className={loadingDocs ? 'kb-spin' : ''} />
+                     <span>Refresh</span>
+                   </button>
+                 </div>
+
+                 {docsError ? (
+                   <p className="kb-docs-error">{docsError}</p>
+                 ) : loadingDocs && knowledgeDocs.length === 0 ? (
+                   <p className="kb-docs-empty">Loading indexed documents...</p>
+                 ) : knowledgeDocs.length === 0 ? (
+                   <p className="kb-docs-empty">No documents indexed in Qdrant yet.</p>
+                 ) : (
+                   <div className="kb-docs-list">
+                     {knowledgeDocs.map((doc) => (
+                       <div key={doc.document_id} className="kb-doc-item">
+                         <div className="kb-doc-info">
+                           <div className="kb-doc-title" title={doc.title}>
+                             {doc.title}
+                           </div>
+                           <div className="kb-doc-sub">
+                             <span>{doc.file_name || doc.document_id}</span>
+                             {doc.chunk_count ? <span>• {doc.chunk_count} chunks</span> : null}
+                           </div>
+                         </div>
+                         <div className="kb-doc-actions">
+                           {doc.download_url && (
+                             <a
+                               href={doc.download_url}
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               className="kb-doc-icon-btn"
+                               title="Open reference document"
+                             >
+                               <ExternalLink size={14} />
+                             </a>
+                           )}
+                           <button
+                             type="button"
+                             className="kb-doc-icon-btn danger"
+                             onClick={() => handleDeleteDocument(doc)}
+                             disabled={deletingDocId === doc.document_id}
+                             title="Delete document from Qdrant"
+                           >
+                             <Trash2 size={14} />
+                           </button>
+                         </div>
+                       </div>
+                     ))}
+                   </div>
+                 )}
+               </div>
             </div>
 
           </div>
