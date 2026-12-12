@@ -8,6 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '../SupabaseClient';
+import { API_BASE_URL, normalizeBackendUrl } from '../config/api';
 import '../styles/chatbot-widget.css';
 
 const RAG_STEPS = [
@@ -317,7 +318,7 @@ function ChatbotWidget({ user, isOpen, onToggle, onClose }) {
 
     try {
       const startTime = performance.now();
-      const response = await fetch('http://localhost:8000/chat', {
+      const response = await fetch(`${API_BASE_URL}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: currentInput }),
@@ -353,7 +354,7 @@ function ChatbotWidget({ user, isOpen, onToggle, onClose }) {
         botResponse += '\n\n📚 Sumber Referensi:';
         referencedDocs.forEach((doc, idx) => {
           const title = doc.title || 'Dokumen Akademik';
-          const url = doc.download_url || '';
+          const url = normalizeBackendUrl(doc.download_url || '');
           if (url) {
             botResponse += `\n${idx + 1}. [${title}](${url})`;
           } else {
@@ -442,7 +443,7 @@ function ChatbotWidget({ user, isOpen, onToggle, onClose }) {
         {
           role: 'bot',
           content:
-            'Koneksi ke server chatbot belum tersedia. Pastikan backend chatbot (`http://localhost:8000`) sedang berjalan.',
+            `Koneksi ke server chatbot belum tersedia. Pastikan backend chatbot (\`${API_BASE_URL}\`) sedang berjalan.`,
         },
       ]);
     }

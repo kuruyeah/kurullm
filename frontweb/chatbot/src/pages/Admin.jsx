@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { supabase } from "../SupabaseClient";
+import { API_BASE_URL, normalizeBackendUrl } from "../config/api";
 import { useModal } from "../components/ModalContext";
 import RedisCacheDashboard from "../components/RedisCacheDashboard";
 import {
@@ -39,7 +40,6 @@ import {
 
 import "../styles/admin.css";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 const COLORS = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444"];
 
 const KNOWLEDGE_CATEGORIES = [
@@ -1262,7 +1262,7 @@ function AdminPage() {
                       <div className="kb-doc-actions">
                         {doc.download_url && (
                           <a
-                            href={doc.download_url}
+                            href={normalizeBackendUrl(doc.download_url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="kb-doc-icon-btn"
