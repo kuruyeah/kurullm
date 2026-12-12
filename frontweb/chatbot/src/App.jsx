@@ -1,19 +1,20 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { ModalProvider } from './components/ModalContext';
 
 // Import your page components
 import Login from './pages/login';
 import Chat from './pages/Chat';
 import Signup from './pages/signup';
-import Profile from './pages/Profile';
+import UltPortal from './pages/UltPortal';
 import Admin from './pages/Admin';
 
 // Protect Admin Route
 const AdminRoute = ({ children }) => {
   const role = localStorage.getItem('userRole');
   if (role !== 'admin') {
-    // If not admin, restrict access and redirect to chat
-    return <Navigate to="/chat" replace />;
+    // If not admin, restrict access and redirect to dashboard
+    return <Navigate to="/dashboard" replace />;
   }
   return children;
 };
@@ -29,30 +30,38 @@ const ProtectedRoute = ({ children }) => {
 
 function App() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-        
-        <Route path="/chat" element={
-          <ProtectedRoute>
-            <Chat />
-          </ProtectedRoute>
-        } />
-        
-        <Route path="/profile" element={
-          <ProtectedRoute>
-            <Profile />
-          </ProtectedRoute>
-        } />
-        
-        <Route path="/admin" element={
-          <AdminRoute>
-            <Admin />
-          </AdminRoute>
-        } />
-      </Routes>
-    </Router>
+    <ModalProvider>
+      <Router>
+        <Routes>
+          <Route path="/" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+
+          <Route path="/dashboard" element={
+            <ProtectedRoute>
+              <UltPortal />
+            </ProtectedRoute>
+          } />
+
+          <Route path="/chat" element={
+            <ProtectedRoute>
+              <Chat />
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/profile" element={
+            <ProtectedRoute>
+              <UltPortal />
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/admin" element={
+            <AdminRoute>
+              <Admin />
+            </AdminRoute>
+          } />
+        </Routes>
+      </Router>
+    </ModalProvider>
   );
 }
 

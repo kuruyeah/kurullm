@@ -8,7 +8,7 @@ import { Users, MessageSquare, Clock, Star, LogOut, UploadCloud, FileText, Check
 
 import "../styles/admin.css";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "https://api.kurunabot.my.id";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'];
 
 const KNOWLEDGE_CATEGORIES = [
@@ -67,14 +67,6 @@ function AdminPage() {
       const res = await axios.get(`${API_BASE_URL}/knowledge/documents`, {
         timeout: 10000,
       });
-      console.table(
-  (res.data?.documents || []).map((doc) => ({
-    document_id: doc.document_id,
-    title: doc.title,
-    file_name: doc.file_name,
-    chunk_count: doc.chunk_count,
-  }))
-);
       setKnowledgeDocs(res.data?.documents || []);
     } catch (err) {
       console.error("Failed to fetch knowledge documents:", err);
@@ -381,10 +373,6 @@ function AdminPage() {
         timeout: 180000,
       });
       const data = res.data || {};
-      console.log("UPLOAD STATUS:", res.status);
-console.log("UPLOAD RESPONSE FULL:", JSON.stringify(res.data, null, 2));
-console.log("UPLOAD RESPONSE KEYS:", Object.keys(res.data || {}));
-      console.log("UPLOAD RESPONSE:", res.status, res.data);
       await showAlert(
         `${data.message || "Document uploaded & embedded successfully!"}\n\nID: ${data.document_id || "-"}\nChunks: ${data.chunks_created ?? "-"} | Pages: ${data.pages_processed ?? "-"}`,
         {
@@ -401,11 +389,6 @@ console.log("UPLOAD RESPONSE KEYS:", Object.keys(res.data || {}));
       await fetchKnowledgeDocuments();
     } catch (err) {
       console.error("Upload Error:", err);
-      console.log("UPLOAD ERROR CODE:", err.code);
-console.log("UPLOAD ERROR STATUS:", err.response?.status);
-console.log("UPLOAD ERROR DATA:", err.response?.data);
-console.log("UPLOAD ERROR MESSAGE:", err.message);
-console.log("UPLOAD ERROR URL:", err.config?.url);
       const detail =
         err.response?.data?.detail ||
         (err.code === 'ERR_NETWORK'
@@ -433,8 +416,6 @@ console.log("UPLOAD ERROR URL:", err.config?.url);
     if (!confirmed) return;
 
     setDeletingDocId(doc.document_id);
-    console.log("DELETE DOCUMENT:", doc);
-console.log("DELETE ID:", doc.document_id);
     try {
       await axios.delete(
         `${API_BASE_URL}/knowledge/documents/${encodeURIComponent(doc.document_id)}`

@@ -6,7 +6,15 @@ groq
 langdetect
 python-dotenv
 pypdf
+python-docx
+python-multipart
 python-telegram-bot
 torch
 torchvision
 torchaudio
+qdrant-client
+transformers
+redis
+fastembed
+numpy
+locust
