@@ -48,6 +48,9 @@ ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md", ".json"}
 MINERU_KIT_BIN = os.getenv("MINERU_KIT_BIN", "mineru-kit")
 MINERU_TIER = os.getenv("MINERU_TIER", "standard")
 MINERU_TIMEOUT = int(os.getenv("MINERU_TIMEOUT", "1800"))
+DEFAULT_PUBLIC_API_BASE_URL = os.getenv(
+    "PUBLIC_API_BASE_URL", "https://api.kurunabot.my.id"
+).strip().rstrip("/")
 
 CATEGORY_NAMES = {
     "CAT_REGULASI": "Peraturan Akademik",
@@ -493,7 +496,7 @@ def prepare_pdf_mineru_job(
     title: Optional[str] = None,
     category_id: Optional[str] = None,
     download_url: Optional[str] = None,
-    base_url: str = "http://localhost:8000",
+    base_url: str = DEFAULT_PUBLIC_API_BASE_URL,
 ) -> Dict:
     """
     Validates and saves a PDF upload, creates a 'processing' metadata record in
@@ -714,7 +717,7 @@ def ingest_knowledge_file(
     title: Optional[str] = None,
     category_id: Optional[str] = None,
     download_url: Optional[str] = None,
-    base_url: str = "http://localhost:8000",
+    base_url: str = DEFAULT_PUBLIC_API_BASE_URL,
 ) -> Dict:
     """
     Synchronously parses, chunks, embeds, and upserts an uploaded knowledge file

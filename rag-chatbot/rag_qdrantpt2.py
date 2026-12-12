@@ -5,6 +5,7 @@ from qdrant_client.http.models import Filter, FieldCondition, MatchValue
 
 import torch
 import os
+import re
 import logging
 
 from dotenv import load_dotenv
@@ -24,6 +25,8 @@ QDRANT_URL = os.getenv(
 )
 
 QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "knowledge_chunks")
+PUBLIC_API_BASE_URL = os.getenv("PUBLIC_API_BASE_URL", "").strip().rstrip("/")
+_LOCALHOST_ORIGIN_RE = re.compile(r"^https?://(localhost|127\.0\.0\.1)(:\d+)?", re.IGNORECASE)
 
 EMBEDDING_MODEL = "intfloat/multilingual-e5-large"
 
@@ -414,9 +417,14 @@ def run_rag(question):
         for doc_id in unique_doc_ids:
             doc_meta = get_document_metadata(doc_id)
             if doc_meta:
+                raw_download_url = doc_meta.get("download_url", "")
+                if raw_download_url and PUBLIC_API_BASE_URL:
+                    raw_download_url = _LOCALHOST_ORIGIN_RE.sub(
+                        PUBLIC_API_BASE_URL, raw_download_url
+                    )
                 referenced_docs.append({
                     "title": doc_meta.get("title", "Dokumen Akademik"),
-                    "download_url": doc_meta.get("download_url", ""),
+                    "download_url": raw_download_url,
                     "file_name": doc_meta.get("file_name", "")
                 })
 

@@ -5,6 +5,7 @@ FastAPI Defense Gateway ("Garda Depan") protecting the Academic RAG / LLM API
 """
 
 import os
+import re
 import time
 import logging
 from contextlib import asynccontextmanager
@@ -79,6 +80,31 @@ MAX_UPLOAD_BODY_BYTES = 25 * 1024 * 1024  # 25 MB limit for admin knowledge uplo
 # False = Uses call_dummy_llm() (2s sleep) for controlled Locust DoW benchmarking
 # True  = Uses real run_rag() (Qdrant + Groq LLM) for live chatbot / Sidang demo
 USE_REAL_RAG = os.getenv("USE_REAL_RAG", "true").lower() == "true"
+
+PUBLIC_API_BASE_URL = os.getenv("PUBLIC_API_BASE_URL", "").strip().rstrip("/")
+_LOCALHOST_ORIGIN_RE = re.compile(r"^https?://(localhost|127\.0\.0\.1)(:\d+)?", re.IGNORECASE)
+
+
+def _resolve_public_base_url(request: Request) -> str:
+    """Resolves the public API base URL, honoring PUBLIC_API_BASE_URL and reverse-proxy headers."""
+    if PUBLIC_API_BASE_URL:
+        return PUBLIC_API_BASE_URL
+    forwarded_proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip()
+    forwarded_host = (request.headers.get("x-forwarded-host") or "").split(",")[0].strip()
+    if forwarded_host:
+        scheme = forwarded_proto or request.url.scheme or "https"
+        return f"{scheme}://{forwarded_host}".rstrip("/")
+    if forwarded_proto:
+        return str(request.base_url.replace(scheme=forwarded_proto)).rstrip("/")
+    return str(request.base_url).rstrip("/")
+
+
+def _normalize_download_url(url: Optional[str], base_url: str) -> str:
+    if not url or not isinstance(url, str):
+        return ""
+    if base_url:
+        return _LOCALHOST_ORIGIN_RE.sub(base_url.rstrip("/"), url)
+    return url
 
 
 # ============================================================
@@ -684,7 +710,7 @@ async def upload_knowledge(
 
         filename = file.filename or "document.pdf"
         ext = Path(filename).suffix.lower()
-        base_url = str(request.base_url).rstrip("/")
+        base_url = _resolve_public_base_url(request)
 
         if ext == ".pdf":
             job = await run_in_threadpool(
@@ -756,10 +782,14 @@ async def upload_knowledge(
 
 
 @app.get("/knowledge/documents")
-async def get_knowledge_documents():
+async def get_knowledge_documents(request: Request):
     """Lists all uploaded knowledge documents currently indexed in Qdrant."""
     try:
         docs = await run_in_threadpool(list_knowledge_documents)
+        base_url = _resolve_public_base_url(request)
+        for doc in docs:
+            if doc.get("download_url"):
+                doc["download_url"] = _normalize_download_url(doc["download_url"], base_url)
         return {"documents": docs, "total": len(docs)}
     except Exception as exc:
         logger.exception("[Knowledge List] Failed to fetch documents from Qdrant")
