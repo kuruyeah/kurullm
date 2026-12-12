@@ -1,0 +1,1207 @@
+{
+  "pages": [
+    {
+      "page_idx": 0,
+      "blocks": [
+        {
+          "type": "header",
+          "bbox": [
+            0.082,
+            0.052,
+            0.183,
+            0.113
+          ],
+          "content": "MERCU BUANA"
+        },
+        {
+          "type": "header",
+          "bbox": [
+            0.2,
+            0.061,
+            0.308,
+            0.104
+          ],
+          "content": "FAKULTAS ILMU KOMPUTER"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.099,
+            0.126,
+            0.31,
+            0.142
+          ],
+          "content": "**PANDUAN MAHASISWA**"
+        },
+        {
+          "type": "doc_title",
+          "bbox": [
+            0.099,
+            0.148,
+            0.882,
+            0.206
+          ],
+          "level": 1,
+          "content": "Penggunaan ULT untuk Seminar Proposal dan Tugas Akhir"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.097,
+            0.212,
+            0.679,
+            0.229
+          ],
+          "content": "Mahasiswa Capstone Project dan Tugas Akhir | Unit Layanan Terpadu (ULT)"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.08,
+            0.238,
+            0.907,
+            0.289
+          ],
+          "content": "Panduan ini menjelaskan penggunaan website ULT di **https://ult.mercubuana.ac.id/** untuk Seminar Proposal dan Tugas Akhir, mulai dari bimbingan, pendaftaran sidang, hingga melihat informasi sidang dan mengirim revisi."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.08,
+            0.295,
+            0.893,
+            0.347
+          ],
+          "content": "Gambar contoh memakai alur Sidang Proposal. Alur Sidang Akhir memiliki tampilan dan urutan menu yang sama, yaitu Pendaftaran Bimbingan Akhir, Logbook Mahasiswa Bimbingan Akhir, Pendaftaran Sidang Akhir, Hasil Sidang Akhir, dan Informasi Sidang Akhir."
+        },
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.081,
+            0.362,
+            0.368,
+            0.382
+          ],
+          "level": 2,
+          "content": "Panduan Ini Untuk Siapa?"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.08,
+            0.388,
+            0.881,
+            0.423
+          ],
+          "content": "Panduan berlaku untuk mahasiswa Capstone Project (CP) dan Tugas Akhir (TA). Perbedaannya ada pada dokumen yang diunggah, pengesahan yang diperlukan, dan jumlah minimal bimbingan."
+        },
+        {
+          "type": "table",
+          "bbox": [
+            0.084,
+            0.428,
+            0.914,
+            0.613
+          ],
+          "content": "| Sidang | Dokumen yang diunggah di ULT | Pengesahan yang diperlukan |\n| --- | --- | --- |\n| Seminar Proposal (CP dan TA) | 1. Dokumen Proposal (Laporan Seminar Proposal untuk CP; Laporan Proposal Tugas Akhir untuk TA) 2. Halaman Persetujuan Proposal | Validasi Dosen Pengampu (absensi) dan ACC Dosen Pembimbing Sempro/CP (atau Dosen Pembimbing Tugas Akhir untuk TA) |\n| Sidang Tugas Akhir | 1. Formulir Pengajuan Sidang Tugas Akhir 2. File Laporan Tugas Akhir 3. Surat Keterangan Bebas Pustaka (SKBP) 4. Perjanjian Pra Sidang 5. Pernyataan Similarity Check 6. Sertifikat BNSP | Pada Formulir Pengajuan Sidang Tugas Akhir: ACC Dosen Pembimbing Tugas Akhir, Dosen Pembimbing Akademik, dan ACC Biro Keuangan atau BAK |",
+          "captions": [],
+          "footnotes": [],
+          "image_source": "images/page_0_table_9.jpg"
+        },
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.081,
+            0.632,
+            0.296,
+            0.652
+          ],
+          "level": 2,
+          "content": "Syarat Pendaftaran"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.08,
+            0.658,
+            0.659,
+            0.675
+          ],
+          "content": "Pendaftaran sidang dapat dilakukan apabila **semua** syarat berikut terpenuhi:"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.081,
+            0.679,
+            0.912,
+            0.712
+          ],
+          "content": "Bimbingan di ULT minimal **5 kali** untuk sidang proposal dan **8 kali** untuk sidang akhir, dan setiap bimbingan berstatus **SUDAH DI CHECK** oleh dosen pembimbing."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.081,
+            0.715,
+            0.88,
+            0.748
+          ],
+          "content": "• Dosen pembimbing telah menyatakan bimbingan selesai, sehingga status di ULT menjadi **BIMBINGAN SELESAI**."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.081,
+            0.752,
+            0.896,
+            0.786
+          ],
+          "content": "Halaman Persetujuan Proposal (Seminar Proposal) atau Formulir Pengajuan Sidang Tugas Akhir (Sidang Tugas Akhir) telah ditandatangani/divalidasi oleh pihak yang disebutkan pada tabel di atas."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.082,
+            0.789,
+            0.648,
+            0.806
+          ],
+          "content": "• Seluruh dokumen persyaratan sesuai jenis sidang sudah siap diunggah."
+        },
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.097,
+            0.819,
+            0.291,
+            0.836
+          ],
+          "level": 2,
+          "content": "PENGINGAT PENTING"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.096,
+            0.848,
+            0.579,
+            0.864
+          ],
+          "content": "• **Selalu cek status** pendaftaran dan catatan verifikasi di ULT."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.096,
+            0.868,
+            0.694,
+            0.885
+          ],
+          "content": "• Jika ada **revisi dari TU**, segera kerjakan sesuai yang diminta oleh TU Prodi."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.096,
+            0.888,
+            0.885,
+            0.922
+          ],
+          "content": "**Jangan submit atau menambah pendaftaran baru** (tombol TAMBAH) saat diminta revisi, agar tidak terjadi pendaftaran ganda. Ikuti arahan TU Prodi."
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.082,
+            0.95,
+            0.137,
+            0.984
+          ],
+          "content": "MERCU BUANA"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.141,
+            0.955,
+            0.199,
+            0.979
+          ],
+          "content": "FAKULTAS ILMU KOMPUTER"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.216,
+            0.959,
+            0.576,
+            0.973
+          ],
+          "content": "Penggunaan ULT untuk Seminar Proposal dan Tugas Akhir"
+        },
+        {
+          "type": "page_number",
+          "bbox": [
+            0.876,
+            0.959,
+            0.916,
+            0.973
+          ],
+          "content": "Hal. 1"
+        }
+      ]
+    },
+    {
+      "page_idx": 1,
+      "blocks": [
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.081,
+            0.055,
+            0.539,
+            0.075
+          ],
+          "level": 2,
+          "content": "Langkah 1 - Selesaikan Bimbingan di ULT"
+        },
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.081,
+            0.087,
+            0.499,
+            0.104
+          ],
+          "level": 2,
+          "content": "1. Lakukan bimbingan sesuai jumlah minimum"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.08,
+            0.109,
+            0.91,
+            0.143
+          ],
+          "content": "Login ke ULT, buka menu **Pendaftaran Bimbingan Proposal** (atau **Pendaftaran Bimbingan Akhir** untuk sidang akhir), lalu klik **Tambah** untuk mengunggah file bimbingan (misalnya Bab 1, Bab 2, dan seterusnya)."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.082,
+            0.146,
+            0.863,
+            0.178
+          ],
+          "content": "Setelah disimpan, bimbingan muncul dengan status **BELUM DI CHECK**. Tunggu dosen pembimbing memeriksa dan memberikan feedback."
+        },
+        {
+          "type": "image",
+          "bbox": [
+            0.131,
+            0.184,
+            0.865,
+            0.438
+          ],
+          "content": "",
+          "captions": [
+            {
+              "bbox": [
+                0.297,
+                0.44,
+                0.704,
+                0.454
+              ],
+              "content": "Gambar 1. Daftar bimbingan dengan status BELUM DI CHECK"
+            }
+          ],
+          "footnotes": [],
+          "image_source": "images/page_1_image_4.jpg"
+        },
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.08,
+            0.466,
+            0.562,
+            0.483
+          ],
+          "level": 2,
+          "content": "2. Pantau status bimbingan hingga SUDAH DI CHECK"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.081,
+            0.487,
+            0.911,
+            0.537
+          ],
+          "content": "Jika dosen sudah memeriksa, status berubah menjadi **SUDAH DI CHECK** dan feedback dosen tampil pada kolom Feedback Dospem. Pantau melalui menu **Logbook Mahasiswa Bimbingan Proposal** (atau Bimbingan Akhir)."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.081,
+            0.541,
+            0.864,
+            0.558
+          ],
+          "content": "• Hanya bimbingan yang tercatat di ULT yang dihitung. Bimbingan lisan atau di luar ULT tidak dihitung."
+        },
+        {
+          "type": "image",
+          "bbox": [
+            0.131,
+            0.562,
+            0.865,
+            0.815
+          ],
+          "content": "",
+          "captions": [
+            {
+              "bbox": [
+                0.23,
+                0.817,
+                0.77,
+                0.831
+              ],
+              "content": "Gambar 2. Daftar bimbingan dengan status SUDAH DI CHECK dan feedback dosen"
+            }
+          ],
+          "footnotes": [],
+          "image_source": "images/page_1_image_9.jpg"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.083,
+            0.951,
+            0.136,
+            0.984
+          ],
+          "content": "0 MERCU BUANA"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.142,
+            0.955,
+            0.199,
+            0.978
+          ],
+          "content": "FAKULTAS ILMU KOMPUTER"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.216,
+            0.959,
+            0.576,
+            0.973
+          ],
+          "content": "Penggunaan ULT untuk Seminar Proposal dan Tugas Akhir"
+        },
+        {
+          "type": "page_number",
+          "bbox": [
+            0.876,
+            0.959,
+            0.917,
+            0.973
+          ],
+          "content": "Hal. 2"
+        }
+      ]
+    },
+    {
+      "page_idx": 2,
+      "blocks": [
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.081,
+            0.054,
+            0.517,
+            0.071
+          ],
+          "level": 2,
+          "content": "3. Pastikan status menjadi BIMBINGAN SELESAI"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.081,
+            0.075,
+            0.862,
+            0.091
+          ],
+          "content": "• Setelah bimbingan dirasa cukup, minta dosen pembimbing mengonfirmasi bimbingan selesai di ULT."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.081,
+            0.095,
+            0.897,
+            0.128
+          ],
+          "content": "Status pada daftar bimbingan (contoh: **Bimbingan Tugas Proposal**) akan berubah menjadi **BIMBINGAN SELESAI**. Tanpa status ini, pendaftaran sidang tidak dapat dilakukan."
+        },
+        {
+          "type": "image",
+          "bbox": [
+            0.132,
+            0.133,
+            0.863,
+            0.387
+          ],
+          "content": "",
+          "captions": [
+            {
+              "bbox": [
+                0.294,
+                0.389,
+                0.706,
+                0.403
+              ],
+              "content": "Gambar 3. Status BIMBINGAN SELESAI pada daftar bimbingan"
+            }
+          ],
+          "footnotes": [],
+          "image_source": "images/page_2_image_3.jpg"
+        },
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.08,
+            0.419,
+            0.525,
+            0.439
+          ],
+          "level": 2,
+          "content": "Langkah 2 - Siapkan Berkas Persyaratan"
+        },
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.082,
+            0.451,
+            0.396,
+            0.469
+          ],
+          "level": 2,
+          "content": "4. Siapkan file yang akan diunggah"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.082,
+            0.472,
+            0.917,
+            0.523
+          ],
+          "content": "**Seminar Proposal:** Dokumen Proposal (Laporan Seminar Proposal untuk CP; Laporan Proposal Tugas Akhir untuk TA) dan Halaman Persetujuan Proposal yang sudah memuat validasi absensi Dosen Pengampu dan ACC sidang Dosen Pembimbing."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.081,
+            0.526,
+            0.917,
+            0.594
+          ],
+          "content": "**Sidang Tugas Akhir:** Formulir Pengajuan Sidang Tugas Akhir yang sudah memuat ACC Dosen Pembimbing Tugas Akhir, Dosen Pembimbing Akademik, dan Biro Keuangan atau BAK; File Laporan Tugas Akhir; Surat Keterangan Bebas Pustaka (SKBP); Perjanjian Pra Sidang; Pernyataan Similarity Check; dan Sertifikat BNSP."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.08,
+            0.598,
+            0.842,
+            0.614
+          ],
+          "content": "• Periksa kembali nama, NIM, dan judul pada seluruh berkas agar sama persis dengan data di ULT."
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.083,
+            0.951,
+            0.136,
+            0.983
+          ],
+          "content": "0 MERCU BUANA"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.142,
+            0.955,
+            0.198,
+            0.978
+          ],
+          "content": "FAKULTAS ILMU KOMPUTER"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.216,
+            0.959,
+            0.575,
+            0.973
+          ],
+          "content": "Penggunaan ULT untuk Seminar Proposal dan Tugas Akhir"
+        },
+        {
+          "type": "page_number",
+          "bbox": [
+            0.876,
+            0.96,
+            0.917,
+            0.973
+          ],
+          "content": "Hal. 3"
+        }
+      ]
+    },
+    {
+      "page_idx": 3,
+      "blocks": [
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.082,
+            0.055,
+            0.369,
+            0.075
+          ],
+          "level": 2,
+          "content": "Langkah 3 - Daftar Sidang"
+        },
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.081,
+            0.087,
+            0.48,
+            0.104
+          ],
+          "level": 2,
+          "content": "5. Buka menu pendaftaran dan klik TAMBAH"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.08,
+            0.108,
+            0.699,
+            0.125
+          ],
+          "content": "• Buka menu **Pendaftaran Sidang Proposal** (atau **Pendaftaran Sidang Akhir**)."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.081,
+            0.128,
+            0.891,
+            0.162
+          ],
+          "content": "Tombol **TAMBAH** hanya muncul jika semua persyaratan terpenuhi. Jika tombol tidak muncul, berarti ada syarat yang belum terpenuhi (lihat bagian Kesalahan Umum dan Solusinya)."
+        },
+        {
+          "type": "image",
+          "bbox": [
+            0.131,
+            0.166,
+            0.864,
+            0.419
+          ],
+          "content": "",
+          "captions": [
+            {
+              "bbox": [
+                0.292,
+                0.421,
+                0.708,
+                0.435
+              ],
+              "content": "Gambar 4. Halaman pendaftaran sidang dengan tombol Tambah"
+            }
+          ],
+          "footnotes": [],
+          "image_source": "images/page_3_image_4.jpg"
+        },
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.081,
+            0.447,
+            0.411,
+            0.464
+          ],
+          "level": 2,
+          "content": "6. Lengkapi form dan unggah berkas"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.081,
+            0.468,
+            0.826,
+            0.501
+          ],
+          "content": "Data nama, NIM, fakultas, prodi, dan judul terisi otomatis dari database. Mahasiswa hanya perlu mengunggah file persyaratan."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.081,
+            0.505,
+            0.854,
+            0.538
+          ],
+          "content": "• Klik **SIMPAN**. Status pendaftaran menjadi **TERKIRIM**. Pastikan tidak ada file yang tertukar sebelum menyimpan."
+        },
+        {
+          "type": "image",
+          "bbox": [
+            0.132,
+            0.544,
+            0.864,
+            0.796
+          ],
+          "content": "",
+          "captions": [
+            {
+              "bbox": [
+                0.381,
+                0.799,
+                0.619,
+                0.814
+              ],
+              "content": "Gambar 5. Form pendaftaran sidang"
+            }
+          ],
+          "footnotes": [],
+          "image_source": "images/page_3_image_9.jpg"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.083,
+            0.951,
+            0.136,
+            0.983
+          ],
+          "content": "0 MERCU BUANA"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.142,
+            0.955,
+            0.198,
+            0.978
+          ],
+          "content": "FAKULTAS ILMU KOMPUTER"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.216,
+            0.959,
+            0.575,
+            0.973
+          ],
+          "content": "Penggunaan ULT untuk Seminar Proposal dan Tugas Akhir"
+        },
+        {
+          "type": "page_number",
+          "bbox": [
+            0.876,
+            0.959,
+            0.916,
+            0.972
+          ],
+          "content": "Hal. 4"
+        }
+      ]
+    },
+    {
+      "page_idx": 4,
+      "blocks": [
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.081,
+            0.054,
+            0.345,
+            0.071
+          ],
+          "level": 2,
+          "content": "7. Tunggu verifikasi TU Prodi"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.08,
+            0.075,
+            0.865,
+            0.091
+          ],
+          "content": "• TU Prodi memeriksa pendaftaran. Jika disetujui, status berubah dari **TERKIRIM** menjadi **DISETUJUI**."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.081,
+            0.095,
+            0.893,
+            0.129
+          ],
+          "content": "Klik tombol **Detail** untuk melihat riwayat status dan catatan verifikasi dari TU. Jika ada catatan perbaikan, segera kerjakan sesuai yang diminta TU dan jangan membuat pendaftaran baru."
+        },
+        {
+          "type": "image",
+          "bbox": [
+            0.132,
+            0.133,
+            0.865,
+            0.386
+          ],
+          "content": "",
+          "captions": [
+            {
+              "bbox": [
+                0.307,
+                0.388,
+                0.695,
+                0.402
+              ],
+              "content": "Gambar 6. Status pendaftaran berubah menjadi DISETUJUI"
+            }
+          ],
+          "footnotes": [],
+          "image_source": "images/page_4_image_3.jpg"
+        },
+        {
+          "type": "image",
+          "bbox": [
+            0.131,
+            0.409,
+            0.865,
+            0.663
+          ],
+          "content": "",
+          "captions": [
+            {
+              "bbox": [
+                0.255,
+                0.665,
+                0.745,
+                0.68
+              ],
+              "content": "Gambar 7. Halaman detail pendaftaran sidang (data, file, dan riwayat status)"
+            }
+          ],
+          "footnotes": [],
+          "image_source": "images/page_4_image_5.jpg"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.083,
+            0.951,
+            0.136,
+            0.984
+          ],
+          "content": "0 MERCU BUANA"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.142,
+            0.955,
+            0.199,
+            0.978
+          ],
+          "content": "FAKULTAS ILMU KOMPUTER"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.216,
+            0.959,
+            0.576,
+            0.973
+          ],
+          "content": "Penggunaan ULT untuk Seminar Proposal dan Tugas Akhir"
+        },
+        {
+          "type": "page_number",
+          "bbox": [
+            0.876,
+            0.96,
+            0.917,
+            0.973
+          ],
+          "content": "Hal. 5"
+        }
+      ]
+    },
+    {
+      "page_idx": 5,
+      "blocks": [
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.082,
+            0.055,
+            0.416,
+            0.075
+          ],
+          "level": 2,
+          "content": "Langkah 4 - Sidang dan Revisi"
+        },
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.082,
+            0.087,
+            0.299,
+            0.104
+          ],
+          "level": 2,
+          "content": "8. Cek Informasi Sidang"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.081,
+            0.109,
+            0.603,
+            0.124
+          ],
+          "content": "Menu **Informasi Sidang** muncul setelah pendaftaran DISETUJUI."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.082,
+            0.128,
+            0.898,
+            0.161
+          ],
+          "content": "• Di sana tertera ruangan sidang yang ditentukan TU Prodi. Cek menu ini secara berkala untuk mengetahui ruangan dan jadwal."
+        },
+        {
+          "type": "image",
+          "bbox": [
+            0.132,
+            0.166,
+            0.864,
+            0.419
+          ],
+          "content": "",
+          "captions": [
+            {
+              "bbox": [
+                0.378,
+                0.422,
+                0.622,
+                0.436
+              ],
+              "content": "Gambar 8. Halaman informasi sidang"
+            }
+          ],
+          "footnotes": [],
+          "image_source": "images/page_5_image_4.jpg"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.08,
+            0.447,
+            0.495,
+            0.464
+          ],
+          "content": "**9. Lihat catatan dosen penguji dan kirim revisi**"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.081,
+            0.469,
+            0.81,
+            0.485
+          ],
+          "content": "• Setelah sidang, klik **Detail** pada Informasi Sidang untuk membaca catatan dari dosen penguji."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.082,
+            0.488,
+            0.909,
+            0.505
+          ],
+          "content": "• Jika ada revisi, unggah perbaikan melalui halaman yang sama sebelum batas waktu revisi yang ditentukan."
+        },
+        {
+          "type": "table",
+          "bbox": [
+            0.084,
+            0.545,
+            0.914,
+            0.731
+          ],
+          "content": "| Status | Artinya | Yang harus dilakukan |\n| --- | --- | --- |\n| BELUM DI CHECK | Bimbingan sudah diunggah, belum diperiksa dosen | Tunggu dan hubungi dosen pembimbing jika lama |\n| SUDAH DI CHECK | Dosen sudah memeriksa dan memberi feedback | Baca feedback, lanjutkan bimbingan berikutnya |\n| BIMBINGAN SELESAI | Dosen pembimbing menyatakan bimbingan tuntas | Mahasiswa dapat mendaftar sidang |\n| TERKIRIM | Pendaftaran sidang terkirim, menunggu TU | Tunggu verifikasi, jangan daftar ulang |\n| DISETUJUI | Pendaftaran disetujui TU Prodi | Pantau Informasi Sidang (ruangan) |",
+          "captions": [
+            {
+              "bbox": [
+                0.082,
+                0.521,
+                0.28,
+                0.539
+              ],
+              "content": "Arti Status di ULT"
+            }
+          ],
+          "footnotes": [],
+          "image_source": "images/page_5_table_10.jpg"
+        },
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.082,
+            0.747,
+            0.516,
+            0.767
+          ],
+          "level": 2,
+          "content": "Catatan untuk Mahasiswa Berkelompok"
+        },
+        {
+          "type": "paragraph_title",
+          "bbox": [
+            0.096,
+            0.781,
+            0.166,
+            0.796
+          ],
+          "level": 2,
+          "content": "Penting"
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.096,
+            0.798,
+            0.826,
+            0.814
+          ],
+          "content": "• Pendaftaran dilakukan oleh masing-masing mahasiswa, bukan satu orang mewakili kelompok."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.096,
+            0.817,
+            0.866,
+            0.851
+          ],
+          "content": "Setiap anggota harus memenuhi jumlah minimal bimbingan dan status BIMBINGAN SELESAI pada akun ULT masing-masing."
+        },
+        {
+          "type": "text",
+          "bbox": [
+            0.096,
+            0.854,
+            0.767,
+            0.871
+          ],
+          "content": "• Setiap anggota mengunggah berkas persyaratan sendiri melalui akun masing-masing."
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.083,
+            0.951,
+            0.136,
+            0.984
+          ],
+          "content": "0 MERCU BUANA"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.142,
+            0.955,
+            0.198,
+            0.978
+          ],
+          "content": "FAKULTAS ILMU KOMPUTER"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.216,
+            0.959,
+            0.575,
+            0.973
+          ],
+          "content": "Penggunaan ULT untuk Seminar Proposal dan Tugas Akhir"
+        },
+        {
+          "type": "page_number",
+          "bbox": [
+            0.877,
+            0.959,
+            0.917,
+            0.973
+          ],
+          "content": "Hal. 6"
+        }
+      ]
+    },
+    {
+      "page_idx": 6,
+      "blocks": [
+        {
+          "type": "table",
+          "bbox": [
+            0.085,
+            0.08,
+            0.914,
+            0.403
+          ],
+          "content": "| Masalah | Kemungkinan penyebab | Solusi |\n| --- | --- | --- |\n| Tombol TAMBAH tidak | Bimbingan kurang dari jumlah minimal; | Cek Logbook dan minta dosen pembimbing |\n| muncul | status belum BIMBINGAN SELESAI; ada bimbingan yang belum di-check | mengonfirmasi di ULT |\n| Jumlah bimbingan sudah | Dosen belum menekan konfirmasi | Hubungi dosen pembimbing agar konfirmasi |\n| terpenuhi tetapi tetap | bimbingan selesai | di ULT |\n| tidak bisa daftar |  |  |\n| Status TERKIRIM terlalu | Menunggu verifikasi TU Prodi | Tunggu; jika terlalu lama, hubungi TU Prodi |\n| lama |  | dengan menyebut NIM |\n| Salah mengunggah file | File tertukar atau dokumen belum lengkap | Segera hubungi TU Prodi sebelum diverifikasi; jangan membuat pendaftaran ganda |\n| Halaman Persetujuan / | Pengesahan belum lengkap (Dosen | Lengkapi pengesahan yang kurang sesuai |\n| Formulir Pengajuan | Pengampu, Dosen Pembimbing, Dosen | arahan TU, tanpa membuat pendaftaran baru |\n| ditolak TU | Pembimbing Akademik, atau Biro Keuangan/BAK sesuai jenis sidang) |  |\n| Ruangan sidang belum | Pendaftaran belum DISETUJUI atau TU | Cek status dan tunggu penetapan ruangan |\n| muncul | belum menetapkan ruangan | oleh TU Prodi |",
+          "captions": [
+            {
+              "bbox": [
+                0.083,
+                0.055,
+                0.438,
+                0.074
+              ],
+              "content": "Kesalahan Umum dan Solusinya"
+            }
+          ],
+          "footnotes": [],
+          "image_source": "images/page_6_table_1.jpg"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.083,
+            0.951,
+            0.137,
+            0.983
+          ],
+          "content": "MERCU BUANA"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.143,
+            0.955,
+            0.198,
+            0.978
+          ],
+          "content": "FAKULTAS ILMU KOMPUTER"
+        },
+        {
+          "type": "footer",
+          "bbox": [
+            0.216,
+            0.959,
+            0.576,
+            0.973
+          ],
+          "content": "Penggunaan ULT untuk Seminar Proposal dan Tugas Akhir"
+        },
+        {
+          "type": "page_number",
+          "bbox": [
+            0.876,
+            0.96,
+            0.916,
+            0.972
+          ],
+          "content": "Hal. 7"
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "file_suffix": "pdf",
+    "producer": {
+      "name": "mineru",
+      "version": "4.4.5"
+    },
+    "document": {
+      "title": "Penggunaan ULT untuk Seminar Proposal dan Tugas Akhir",
+      "authors": [
+        "Fakultas Ilmu Komputer"
+      ],
+      "subject": "(unspecified)",
+      "created_at": "2026-11-26T07:59:52+00:00",
+      "modified_at": "2026-11-26T07:59:52+00:00",
+      "creator_application": "(unspecified)",
+      "producer_application": "ReportLab PDF Library - (opensource)",
+      "page_count": 7,
+      "page_count_kind": "physical"
+    }
+  },
+  "extensions": {
+    "mineru": {
+      "tier": "standard",
+      "parse_mode": "txt"
+    },
+    "docvortex_layout": {
+      "version": 1,
+      "pages": [
+        {
+          "page_idx": 0,
+          "width_pt": 595,
+          "height_pt": 842
+        },
+        {
+          "page_idx": 1,
+          "width_pt": 595,
+          "height_pt": 842
+        },
+        {
+          "page_idx": 2,
+          "width_pt": 595,
+          "height_pt": 842
+        },
+        {
+          "page_idx": 3,
+          "width_pt": 595,
+          "height_pt": 842
+        },
+        {
+          "page_idx": 4,
+          "width_pt": 595,
+          "height_pt": 842
+        },
+        {
+          "page_idx": 5,
+          "width_pt": 595,
+          "height_pt": 842
+        },
+        {
+          "page_idx": 6,
+          "width_pt": 595,
+          "height_pt": 842
+        }
+      ]
+    }
+  },
+  "is_full_document": true
+}

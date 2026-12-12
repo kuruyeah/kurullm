@@ -373,11 +373,14 @@ function AdminPage() {
         timeout: 180000,
       });
       const data = res.data || {};
+      const isProcessing = data.status === "processing";
       await showAlert(
-        `${data.message || "Document uploaded & embedded successfully!"}\n\nID: ${data.document_id || "-"}\nChunks: ${data.chunks_created ?? "-"} | Pages: ${data.pages_processed ?? "-"}`,
+        isProcessing
+          ? `${data.message || "PDF diterima dan sedang diproses dengan MinerU di background."}\n\nID: ${data.document_id || "-"}\nStatus: processing (klik Refresh untuk memantau hasil)`
+          : `${data.message || "Document uploaded & embedded successfully!"}\n\nID: ${data.document_id || "-"}\nChunks: ${data.chunks_created ?? "-"} | Pages: ${data.pages_processed ?? "-"}`,
         {
-          title: "Upload Complete",
-          variant: "success"
+          title: isProcessing ? "Processing in Background" : "Upload Complete",
+          variant: isProcessing ? "info" : "success"
         }
       );
       setFile(null);
@@ -625,33 +628,160 @@ function AdminPage() {
 
         {/* Deep Dive Metrics & Upload */}
         <div className="bottom-grid">
-          
+
           <div className="chart-card">
             <div className="chart-header">
-              <h3>Top Failed Questions</h3>
-              <p>Common questions triggering fallbacks</p>
+              <h3>Knowledge Base</h3>
+              <p>Upload PDF, DOCX, TXT, MD, or JSON files to index into Qdrant</p>
             </div>
-            <div className="table-container">
-              <table className="modern-table">
-                <thead>
-                  <tr>
-                    <th>Failed Question</th>
-                    <th>Freq.</th>
-                    <th>Reason</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {failedQuestions.map((item, idx) => (
-                    <tr key={idx}>
-                      <td style={{fontWeight: 500}}>{item.question}</td>
-                      <td>{item.frequency}</td>
-                      <td><span className="reason-badge">{item.reason}</span></td>
-                      <td><button className="btn-retrain">Retrain</button></td>
-                    </tr>
+            <div
+              className={`upload-zone ${isDragging ? 'dragging' : ''}`}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+            >
+              <UploadCloud className="upload-icon" size={40} />
+              <h4>Upload Knowledge Document</h4>
+              <p>Drop file here or click to browse (.pdf, .docx, .txt, .md, .json)</p>
+
+              <label className="upload-label">
+                Choose File
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  className="upload-input"
+                  accept=".pdf,.docx,.txt,.md,.json"
+                  onChange={(e) => handleSelectFile(e.target.files?.[0])}
+                />
+              </label>
+
+              {file && (
+                <div className="file-name">
+                  <FileText size={16} />
+                  <span>{file.name} ({(file.size / 1024).toFixed(1)} KB)</span>
+                  <CheckCircle2 size={16} color="#10b981" />
+                </div>
+              )}
+            </div>
+
+            <div className="kb-meta-fields">
+              <div className="kb-field">
+                <label htmlFor="kb-title">Document Title</label>
+                <input
+                  id="kb-title"
+                  type="text"
+                  placeholder="e.g. Panduan Sidang Proposal 2026"
+                  value={docTitle}
+                  onChange={(e) => setDocTitle(e.target.value)}
+                  disabled={uploading}
+                />
+              </div>
+
+              <div className="kb-field">
+                <label htmlFor="kb-category">Category</label>
+                <select
+                  id="kb-category"
+                  value={docCategory}
+                  onChange={(e) => setDocCategory(e.target.value)}
+                  disabled={uploading}
+                >
+                  {KNOWLEDGE_CATEGORIES.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.label}
+                    </option>
                   ))}
-                </tbody>
-              </table>
+                </select>
+              </div>
+
+              <div className="kb-field kb-field-full">
+                <label htmlFor="kb-url">Reference URL (Optional)</label>
+                <input
+                  id="kb-url"
+                  type="url"
+                  placeholder="Leave empty to auto-serve uploaded file"
+                  value={docDownloadUrl}
+                  onChange={(e) => setDocDownloadUrl(e.target.value)}
+                  disabled={uploading}
+                />
+              </div>
+            </div>
+
+            <button
+              className="btn-save"
+              onClick={handleFileUpload}
+              disabled={!file || uploading}
+            >
+              {uploading ? "Extracting & Embedding into Qdrant..." : "Process & Embed Document"}
+            </button>
+
+            <div className="kb-docs-section">
+              <div className="kb-docs-header">
+                <h4>Indexed Knowledge ({knowledgeDocs.length})</h4>
+                <button
+                  type="button"
+                  className="kb-refresh-btn"
+                  onClick={fetchKnowledgeDocuments}
+                  disabled={loadingDocs}
+                  title="Refresh documents"
+                >
+                  <RefreshCw size={14} className={loadingDocs ? 'kb-spin' : ''} />
+                  <span>Refresh</span>
+                </button>
+              </div>
+
+              {docsError ? (
+                <p className="kb-docs-error">{docsError}</p>
+              ) : loadingDocs && knowledgeDocs.length === 0 ? (
+                <p className="kb-docs-empty">Loading indexed documents...</p>
+              ) : knowledgeDocs.length === 0 ? (
+                <p className="kb-docs-empty">No documents indexed in Qdrant yet.</p>
+              ) : (
+                <div className="kb-docs-list">
+                  {knowledgeDocs.map((doc) => (
+                    <div key={doc.document_id} className="kb-doc-item">
+                      <div className="kb-doc-info">
+                        <div className="kb-doc-title" title={doc.title}>
+                          {doc.title}
+                        </div>
+                        <div className="kb-doc-sub">
+                          <span>{doc.file_name || doc.document_id}</span>
+                          {doc.status === "processing" ? (
+                            <span>• Processing (MinerU)...</span>
+                          ) : doc.status === "failed" ? (
+                            <span title={doc.error || "Processing failed"} style={{ color: '#ef4444' }}>
+                              • Failed
+                            </span>
+                          ) : doc.chunk_count ? (
+                            <span>• {doc.chunk_count} chunks</span>
+                          ) : null}
+                        </div>
+                      </div>
+                      <div className="kb-doc-actions">
+                        {doc.download_url && (
+                          <a
+                            href={doc.download_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="kb-doc-icon-btn"
+                            title="Open reference document"
+                          >
+                            <ExternalLink size={14} />
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          className="kb-doc-icon-btn danger"
+                          onClick={() => handleDeleteDocument(doc)}
+                          disabled={deletingDocId === doc.document_id}
+                          title="Delete document from Qdrant"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -681,155 +811,35 @@ function AdminPage() {
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            
-            <div style={{marginTop: '2rem'}}>
-               <div className="chart-header">
-                  <h3>Knowledge Base</h3>
-                  <p>Upload PDF, DOCX, TXT, MD, or JSON files to index into Qdrant</p>
-               </div>
-               <div
-                 className={`upload-zone ${isDragging ? 'dragging' : ''}`}
-                 onDragOver={handleDragOver}
-                 onDragLeave={handleDragLeave}
-                 onDrop={handleDrop}
-               >
-                  <UploadCloud className="upload-icon" size={40} />
-                  <h4>Upload Knowledge Document</h4>
-                  <p>Drop file here or click to browse (.pdf, .docx, .txt, .md, .json)</p>
-                  
-                  <label className="upload-label">
-                    Choose File
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      className="upload-input"
-                      accept=".pdf,.docx,.txt,.md,.json"
-                      onChange={(e) => handleSelectFile(e.target.files?.[0])}
-                    />
-                  </label>
-                  
-                  {file && (
-                    <div className="file-name">
-                      <FileText size={16} />
-                      <span>{file.name} ({(file.size / 1024).toFixed(1)} KB)</span>
-                      <CheckCircle2 size={16} color="#10b981" />
-                    </div>
-                  )}
-               </div>
 
-               <div className="kb-meta-fields">
-                 <div className="kb-field">
-                   <label htmlFor="kb-title">Document Title</label>
-                   <input
-                     id="kb-title"
-                     type="text"
-                     placeholder="e.g. Panduan Sidang Proposal 2026"
-                     value={docTitle}
-                     onChange={(e) => setDocTitle(e.target.value)}
-                     disabled={uploading}
-                   />
-                 </div>
-
-                 <div className="kb-field">
-                   <label htmlFor="kb-category">Category</label>
-                   <select
-                     id="kb-category"
-                     value={docCategory}
-                     onChange={(e) => setDocCategory(e.target.value)}
-                     disabled={uploading}
-                   >
-                     {KNOWLEDGE_CATEGORIES.map((cat) => (
-                       <option key={cat.id} value={cat.id}>
-                         {cat.label}
-                       </option>
-                     ))}
-                   </select>
-                 </div>
-
-                 <div className="kb-field">
-                   <label htmlFor="kb-url">Reference URL (Optional)</label>
-                   <input
-                     id="kb-url"
-                     type="url"
-                     placeholder="Leave empty to auto-serve uploaded file"
-                     value={docDownloadUrl}
-                     onChange={(e) => setDocDownloadUrl(e.target.value)}
-                     disabled={uploading}
-                   />
-                 </div>
-               </div>
-               
-               <button 
-                  className="btn-save" 
-                  onClick={handleFileUpload} 
-                  disabled={!file || uploading}
-               >
-                 {uploading ? "Extracting & Embedding into Qdrant..." : "Process & Embed Document"}
-               </button>
-
-               <div className="kb-docs-section">
-                 <div className="kb-docs-header">
-                   <h4>Indexed Knowledge ({knowledgeDocs.length})</h4>
-                   <button
-                     type="button"
-                     className="kb-refresh-btn"
-                     onClick={fetchKnowledgeDocuments}
-                     disabled={loadingDocs}
-                     title="Refresh documents"
-                   >
-                     <RefreshCw size={14} className={loadingDocs ? 'kb-spin' : ''} />
-                     <span>Refresh</span>
-                   </button>
-                 </div>
-
-                 {docsError ? (
-                   <p className="kb-docs-error">{docsError}</p>
-                 ) : loadingDocs && knowledgeDocs.length === 0 ? (
-                   <p className="kb-docs-empty">Loading indexed documents...</p>
-                 ) : knowledgeDocs.length === 0 ? (
-                   <p className="kb-docs-empty">No documents indexed in Qdrant yet.</p>
-                 ) : (
-                   <div className="kb-docs-list">
-                     {knowledgeDocs.map((doc) => (
-                       <div key={doc.document_id} className="kb-doc-item">
-                         <div className="kb-doc-info">
-                           <div className="kb-doc-title" title={doc.title}>
-                             {doc.title}
-                           </div>
-                           <div className="kb-doc-sub">
-                             <span>{doc.file_name || doc.document_id}</span>
-                             {doc.chunk_count ? <span>• {doc.chunk_count} chunks</span> : null}
-                           </div>
-                         </div>
-                         <div className="kb-doc-actions">
-                           {doc.download_url && (
-                             <a
-                               href={doc.download_url}
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               className="kb-doc-icon-btn"
-                               title="Open reference document"
-                             >
-                               <ExternalLink size={14} />
-                             </a>
-                           )}
-                           <button
-                             type="button"
-                             className="kb-doc-icon-btn danger"
-                             onClick={() => handleDeleteDocument(doc)}
-                             disabled={deletingDocId === doc.document_id}
-                             title="Delete document from Qdrant"
-                           >
-                             <Trash2 size={14} />
-                           </button>
-                         </div>
-                       </div>
-                     ))}
-                   </div>
-                 )}
-               </div>
+            <div className="failed-questions-section">
+              <div className="chart-header">
+                <h3>Top Failed Questions</h3>
+                <p>Common questions triggering fallbacks</p>
+              </div>
+              <div className="table-container">
+                <table className="modern-table">
+                  <thead>
+                    <tr>
+                      <th>Failed Question</th>
+                      <th>Freq.</th>
+                      <th>Reason</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {failedQuestions.map((item, idx) => (
+                      <tr key={idx}>
+                        <td style={{fontWeight: 500}}>{item.question}</td>
+                        <td>{item.frequency}</td>
+                        <td><span className="reason-badge">{item.reason}</span></td>
+                        <td><button className="btn-retrain">Retrain</button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-
           </div>
 
         </div>

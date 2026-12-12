@@ -8,6 +8,7 @@ import os
 import time
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Optional
 
 from fastapi import (
@@ -26,10 +27,13 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
 from knowledge_uploader import (
+    MINERU_TIER,
     delete_knowledge_document,
     get_stored_document_file,
     ingest_knowledge_file,
     list_knowledge_documents,
+    prepare_pdf_mineru_job,
+    process_pdf_mineru_background,
 )
 
 from semantic_cache import (
@@ -288,15 +292,17 @@ def chat(req: ChatRequest, background_tasks: BackgroundTasks):
 @app.post("/upload")
 async def upload_knowledge(
     request: Request,
+    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     title: Optional[str] = Form(None),
     category_id: Optional[str] = Form("CAT_REGULASI"),
     download_url: Optional[str] = Form(None),
 ):
     """
-    Accepts a PDF, DOCX, TXT, MD, or JSON document from the Admin dashboard,
-    extracts text, chunks and embeds it into Qdrant (`knowledge_documents` &
-    `knowledge_chunks`), and invalidates stale Redis semantic cache entries.
+    Accepts a PDF, DOCX, TXT, MD, or JSON document from the Admin dashboard:
+    - PDF: processed in background via `mineru-kit --tier standard` + `mineru_parserpt2.py`
+      (returns HTTP 202 while processing).
+    - DOCX/TXT/MD/JSON: processed synchronously and indexed into Qdrant.
     """
     try:
         file_bytes = await file.read()
@@ -309,11 +315,58 @@ async def upload_knowledge(
                 ),
             )
 
+        filename = file.filename or "document.pdf"
+        ext = Path(filename).suffix.lower()
         base_url = str(request.base_url).rstrip("/")
+
+        if ext == ".pdf":
+            job = await run_in_threadpool(
+                prepare_pdf_mineru_job,
+                file_bytes=file_bytes,
+                filename=filename,
+                title=title,
+                category_id=category_id,
+                download_url=download_url,
+                base_url=base_url,
+            )
+            background_tasks.add_task(
+                process_pdf_mineru_background,
+                document_id=job["document_id"],
+                version_id=job["version_id"],
+                file_id=job["file_id"],
+                file_name=job["file_name"],
+                title=job["title"],
+                category_id=job["category_id"],
+                category_name=job["category_name"],
+                download_url=job["download_url"],
+                pdf_path=job["pdf_path"],
+                output_dir=job["output_dir"],
+                metadata_point_id=job["metadata_point_id"],
+                created_at=job["created_at"],
+            )
+            return JSONResponse(
+                status_code=status.HTTP_202_ACCEPTED,
+                content={
+                    "success": True,
+                    "status": "processing",
+                    "message": (
+                        f"PDF '{job['title']}' diterima. Sedang diproses dengan "
+                        f"MinerU (tier {MINERU_TIER}) + mineru_parserpt2 di background."
+                    ),
+                    "document_id": job["document_id"],
+                    "title": job["title"],
+                    "file_name": job["file_name"],
+                    "category_id": job["category_id"],
+                    "download_url": job["download_url"],
+                    "parser": f"mineru-kit:{MINERU_TIER}+mineru_parserpt2",
+                    "created_at": job["created_at"],
+                },
+            )
+
         result = await run_in_threadpool(
             ingest_knowledge_file,
             file_bytes=file_bytes,
-            filename=file.filename or "document.pdf",
+            filename=filename,
             title=title,
             category_id=category_id,
             download_url=download_url,
